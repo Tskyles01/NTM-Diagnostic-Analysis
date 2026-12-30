@@ -1,0 +1,97 @@
+====================================================================================================
+LYMPH NODE LEVELS: PATHOLOGY-POSITIVE LEVELS AND EARLIEST PHYSICAL EXAM
+Figures reproduced: Fig14a_pathology_infected_levels, Fig14c_first_physical_exam_distribution, 14d_first_exam_lymph_appear
+Produced by: scripts/s05_lymph_node_distribution.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 14_lymph_node_analysis.py (pathology distribution + earliest physical exam only).
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+    A checked box = 1; blanks are missing, not negative. No patient-level symptom is assigned to a particular node.
+  PATHOLOGY (Fig14a)
+    Across ALL intervention instances, a level counts once per patient if any instance has that finding.
+    Pathology cohort = eligible patients with ANY pathology finding box checked at ANY level
+    (codes 1-7 and 9 = benign; the 'oth' specimen uses code 8 for benign).
+    Infected level = necrotizing granulomas (code 1) OR AFB+ (code 4) at that level.
+    Levels: Ia Ib IIa IIb III IV Va Vb VI, parotid, parapharyngeal, submandibular gland, other specimen.
+    NOTE: this cohort is any pathology read on any intervention; 04_afb_pathology additionally requires
+    int_type 3/4 and a biop_loc box, so the two denominators can differ.
+  EARLIEST PHYSICAL EXAM (Fig14c, 14d_first_exam_lymph_appear)
+    One exam per patient = earliest pe_dt, then lowest repeat instance, then file order (missing dates last).
+    Node-level denominator = patients whose earliest exam has any lymph___* response.
+    Exam level V is undivided; exam level 6 is PAROTID (not cervical level VI); 7 parapharyngeal; 8 retropharyngeal.
+    Appearance denominator = earliest exams with any lymph_appear___* response.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+Eligible patient records (excluding explicit none-of-above): 442
+
+----------------------------------------------------------------------------------------------------
+PATHOLOGY: LEVELS WITH NECROTIZING GRANULOMAS OR AFB+ (Fig14a; n=279)
+----------------------------------------------------------------------------------------------------
+Patients with any pathology read: 279; with >=1 positive level: 255
+              Level  Patients affected  Denominator  Percent  95% CI low  95% CI high  Patients with any read at level  % positive among reads at level
+           Level Ia                 15          279      5.4         3.0          8.7                               17                             88.2
+           Level Ib                 77          279     27.6        22.4         33.2                               82                             93.9
+          Level IIa                139          279     49.8        43.8         55.8                              172                             80.8
+          Level IIb                 68          279     24.4        19.5         29.8                               90                             75.6
+          Level III                 49          279     17.6        13.3         22.5                               67                             73.1
+           Level IV                 16          279      5.7         3.3          9.1                               19                             84.2
+           Level Va                 18          279      6.5         3.9         10.0                               21                             85.7
+           Level Vb                  8          279      2.9         1.2          5.6                                9                             88.9
+           Level VI                  1          279      0.4         0.0          2.0                                1                            100.0
+            Parotid                 52          279     18.6        14.2         23.7                               69                             75.4
+     Parapharyngeal                  2          279      0.7         0.1          2.6                                2                            100.0
+Submandibular gland                 19          279      6.8         4.1         10.4                               23                             82.6
+     Other specimen                 13          279      4.7         2.5          7.8                               17                             76.5
+[figure saved: figures/Fig14a_pathology_infected_levels.png]
+
+Number of pathology-positive levels per patient:
+ Number of positive levels  Patients
+                         0        24
+                         1       137
+                         2        63
+                         3        27
+                         4        14
+                         5         8
+                         6         5
+                         7         1
+
+----------------------------------------------------------------------------------------------------
+EARLIEST PHYSICAL EXAM: NODE LEVELS (Fig14c; n=414)
+----------------------------------------------------------------------------------------------------
+Eligible patients with >=1 physical exam: 414; earliest exam has node data: 414; earliest exam undated: 3
+              Level  Patients affected  Denominator  Percent  95% CI low  95% CI high
+           Level Ia                 11          414      2.7         1.3          4.7
+           Level Ib                133          414     32.1        27.6         36.9
+          Level IIa                152          414     36.7        32.1         41.6
+          Level IIb                 51          414     12.3         9.3         15.9
+          Level III                 26          414      6.3         4.1          9.1
+           Level IV                  7          414      1.7         0.7          3.5
+Level V (undivided)                 22          414      5.3         3.4          7.9
+            Parotid                 63          414     15.2        11.9         19.0
+     Parapharyngeal                  2          414      0.5         0.1          1.7
+    Retropharyngeal                  2          414      0.5         0.1          1.7
+[figure saved: figures/Fig14c_first_physical_exam_distribution.png]
+
+----------------------------------------------------------------------------------------------------
+EARLIEST PHYSICAL EXAM: NODE APPEARANCE (14d_first_exam_lymph_appear; n=414)
+----------------------------------------------------------------------------------------------------
+                      Finding  Patients  Denominator  Percent  95% CI low  95% CI high
+                    Nontender       210          414     50.7        45.8         55.6
+                       Tender        76          414     18.4        14.7         22.4
+                    Fluctuant        26          414      6.3         4.1          9.1
+                         Soft        45          414     10.9         8.0         14.3
+                         Firm       114          414     27.5        23.3         32.1
+                 Erythematous        90          414     21.7        17.9         26.0
+                      Fistula        26          414      6.3         4.1          9.1
+Violaceous skin discoloration        60          414     14.5        11.2         18.3
+[figure saved: figures/14d_first_exam_lymph_appear.png]

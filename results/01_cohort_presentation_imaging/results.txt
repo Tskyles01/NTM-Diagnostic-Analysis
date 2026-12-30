@@ -1,0 +1,93 @@
+====================================================================================================
+COHORT, DEMOGRAPHICS, PRESENTATION TIMING AND IMAGING USE
+Figures reproduced: none (text results only)
+Produced by: scripts/s01_cohort_presentation_imaging.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  COHORT
+    Eligible = every patient (one non-repeating row each) EXCEPT patients with the inclusion criterion
+               "None of the above" checked (inclusion_criteria___10 = 1). Same rule in every script.
+  DEMOGRAPHICS
+    Age = age (auto-calculated age at presentation, years). Sex = sex (F / M); % female uses patients with sex recorded.
+    Country = country (country of residence). Institution = redcap_data_access_group, IF the export contains it
+    (otherwise the number of institutions must be reported from the study records).
+    Study years = calendar years of physpresent_dt (date of initial presentation to any physician).
+  PRESENTATION
+    Symptom duration before initial presentation = priorsymp (months, entered by the abstractor; not from dates).
+    Initial physician = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
+  IMAGING
+    One imaging study = one row of the repeating 'imaging' instrument belonging to an eligible patient.
+    Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Percentages use studies with a recorded modality.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT
+----------------------------------------------------------------------------------------------------
+Patient records in export: 446
+Excluded: 'None of the above' inclusion criterion: 4
+ELIGIBLE PATIENTS (denominator for the whole paper): 442
+
+----------------------------------------------------------------------------------------------------
+DEMOGRAPHICS
+----------------------------------------------------------------------------------------------------
+Age at presentation (years): median 2 (IQR 1-3); range 0-17; n=430
+Female: 248/442 (56.1%; exact 95% CI 51.3-60.8)  (sex blank/other for 0)
+Female using all eligible patients as denominator: 248/442 (56.1%)
+Country of residence:
+country
+USA    322
+CAN    110
+BEL     10
+Institution (redcap_data_access_group):
+redcap_data_access_group
+mayo_clinic           144
+childrens_minnesot    117
+the_hospital_for_s    110
+lurie_childrens_ho     33
+phoenix_childrens      28
+antwerp_university     10
+Year of initial presentation: 1999-2025 (date recorded for 430/442)
+
+----------------------------------------------------------------------------------------------------
+PRESENTATION
+----------------------------------------------------------------------------------------------------
+Months of symptoms before initial presentation (priorsymp): median 0.25 (IQR 0-1); range 0-27; n=329
+  priorsymp blank for 113 of 442 eligible patients
+
+Specialty of the initial physician (phys):
+         Initial physician  Patients  % of eligible
+Pediatrics/Family Medicine       142           32.1
+                       ENT       129           29.2
+                     Other        81           18.3
+            EM/Urgent Care        56           12.7
+                   (blank)        22            5.0
+           General surgery        11            2.5
+                      OMFS         1            0.2
+
+----------------------------------------------------------------------------------------------------
+IMAGING
+----------------------------------------------------------------------------------------------------
+
+Eligible patients (used in abstract): imaging rows 989; with modality recorded 983; patients with >=1 imaging study 409
+        Modality  Studies  % of studies with modality  Patients with >=1
+      Ultrasound      463                        47.1                281
+              CT      303                        30.8                259
+             MRI       69                         7.0                 54
+Chest radiograph      148                        15.1                119
+
+All records in export (reference only): imaging rows 995; with modality recorded 989; patients with >=1 imaging study 411
+        Modality  Studies  % of studies with modality  Patients with >=1
+      Ultrasound      466                        47.1                283
+              CT      305                        30.8                261
+             MRI       69                         7.0                 54
+Chest radiograph      149                        15.1                120

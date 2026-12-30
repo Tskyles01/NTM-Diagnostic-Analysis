@@ -1,0 +1,168 @@
+====================================================================================================
+DELAY TO SPECIALIST (ENT/ID) CARE AND ITS ASSOCIATION WITH OUTCOMES
+Figures reproduced: Fig16a, Fig16c, Fig16e, Fig16f, Fig16g, Fig16h, Fig16i, Fig16j (adjusted model cited in abstract), Fig16l, Fig16m, Fig16n
+Produced by: scripts/s06_delay_to_specialist.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 16_delay_to_specialist_care.py (same logic).
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). One row per patient.
+  DELAY TO SPECIALIST (days) = first ENT/ID date - date of initial presentation to any physician (physpresent_dt).
+    First ENT/ID date = earlier of (a) idpresent_dt (first ID visit) and (b) earliest physical exam with pe_phys = 1 (ENT).
+    phys = 1 (initial physician was ENT) -> delay = 0 days.
+    Excluded (not imputed): missing physpresent_dt; no dated ENT/ID visit; negative delay (contradictory dates).
+  INITIAL PHYSICIAN = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
+  OUTCOMES (patient level, at last follow-up; require followup = 1 unless stated)
+    Persistent/recurrent disease = persistent_disease.
+    Any complication = any comp___1-5 checked (missing if followup != 1 or all comp boxes blank).
+    Fistula complication = comp___2.
+    Any intervention failure = txfail = 1 on ANY intervention instance (does not require followup; blank if all blank).
+  TESTS (exploratory, unadjusted unless stated)
+    Spearman rank correlation of delay (days) with each outcome (binary outcomes coded 0/1).
+    Kruskal-Wallis across initial-physician groups with >= 2 patients.
+    Sensitivity analysis: same Spearman correlations after excluding patients first seen by ENT (phys = 1).
+    Adjusted model (Fig16j): logistic regression (GLM binomial) of any complication on delay per 30 days
+    + age at presentation (age) + initial physician was ENT (yes/no). Fitted only if n >= 30 and >= 10 events
+    and >= 10 non-events. Treatment modality is NOT adjusted for (it is a mediator).
+  SYMPTOM ONSET -> FIRST ENT/ID (months) = priorsymp + delay_days / 30.4375.
+    priorsymp is entered in months, so onset is approximate; no onset date is invented.
+    Requires BOTH a valid delay AND priorsymp. First seen by ENT -> onset-to-specialist = priorsymp.
+  FIGURE AXES (display only)
+    Distribution and box plots (Fig16a, 16e-16h, 16l, 16m) show values up to the 95th percentile so extreme
+    outliers do not stretch the axes. Hidden values are counted on each figure and printed below.
+    EVERY statistic (medians, IQRs, Spearman, Kruskal-Wallis, models) still uses ALL data.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW: INITIAL PHYSICIAN -> FIRST ENT/ID VISIT
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442
+                delay_status  Patients
+                    eligible       390
+    no_dated_ENT_or_ID_visit        30
+        missing_initial_date        12
+negative_delay_date_conflict        10
+VALID DELAYS: 390
+
+----------------------------------------------------------------------------------------------------
+DELAY DISTRIBUTION (Fig16a)
+----------------------------------------------------------------------------------------------------
+Days from initial physician visit to first ENT/ID visit: median 9 (IQR 0-41.75); range 0-3339; n=390
+Delay = 0 days (first seen by ENT or same day): 151
+Fig16a axis: delays <= 191 days (95th percentile) drawn; 20 longer delays not drawn
+[figure saved: figures/Fig16a_delay_distribution.png]
+
+----------------------------------------------------------------------------------------------------
+DELAY BY INITIAL PHYSICIAN (Fig16c)
+----------------------------------------------------------------------------------------------------
+                     Group   n  median    q1     q3
+                       ENT 129     0.0   0.0   0.00
+Pediatrics/Family Medicine 124    31.0  12.0  56.50
+                     Other  71    22.0   7.5  59.00
+            EM/Urgent Care  49    16.0   5.0  34.00
+           General surgery   6    11.0   2.5  50.25
+                      OMFS   1   107.0 107.0 107.00
+Kruskal-Wallis across 5 groups: H=231.87, p<0.001
+[figure saved: figures/Fig16c_delay_by_initial_physician.png]
+
+Pediatrics/Family Medicine -> first ENT/ID: median 31 days (IQR 12-56.5); n=124
+
+----------------------------------------------------------------------------------------------------
+DELAY vs OUTCOMES: SPEARMAN (Fig16e-16h; unadjusted, exploratory)
+----------------------------------------------------------------------------------------------------
+Fig16e_delay_vs_persistent_disease.png: y-axis shows delays <= 202 days (95th percentile); 14 not drawn
+[figure saved: figures/Fig16e_delay_vs_persistent_disease.png]
+Fig16f_delay_vs_complications.png: y-axis shows delays <= 173 days (95th percentile); 17 not drawn
+[figure saved: figures/Fig16f_delay_vs_complications.png]
+Fig16g_delay_vs_intervention_failure.png: y-axis shows delays <= 208 days (95th percentile); 15 not drawn
+[figure saved: figures/Fig16g_delay_vs_intervention_failure.png]
+Fig16h_delay_vs_fistula.png: y-axis shows delays <= 173 days (95th percentile); 17 not drawn
+[figure saved: figures/Fig16h_delay_vs_fistula.png]
+                         Outcome   N  N_no  N_yes  Median_delay_no_days  Median_delay_yes_days  Spearman_rho  Spearman_p
+    Persistent/recurrent disease 287   264     23                  16.0                   26.0        0.0247      0.6771
+     Any documented complication 340   221    119                   6.0                   19.0        0.2056      0.0001
+Any intervention instance failed 300    53    247                   5.0                   19.0        0.1377      0.0170
+            Fistula complication 340   302     38                  10.0                   16.0        0.0675      0.2141
+
+Delay vs time_res (months, followup = 1): rho=0.173, p=0.005, n=267 (no figure)
+
+----------------------------------------------------------------------------------------------------
+SENSITIVITY: EXCLUDE PATIENTS FIRST SEEN BY ENT (Fig16i)
+----------------------------------------------------------------------------------------------------
+Patients with a valid delay who were first seen by a non-ENT physician: 261
+                 Outcome   n    rho  p_value
+        Disease duration 207 0.3893   0.0000
+      Persistent disease 223 0.0486   0.4702
+        Any complication 230 0.0896   0.1756
+Any intervention failure 240 0.0628   0.3323
+    Fistula complication 230 0.0533   0.4211
+[figure saved: figures/Fig16i_sensitivity_excluding_initial_ENT.png]
+
+----------------------------------------------------------------------------------------------------
+ADJUSTED LOGISTIC MODELS: delay per 30 days + age + initial ENT (Fig16j = any complication)
+----------------------------------------------------------------------------------------------------
+
+Any complication: full model (odds ratios)
+                        OR  CI_low  CI_high      p
+const                0.682   0.478    0.974  0.035
+delay_30d            1.001   0.972    1.031  0.941
+age_at_presentation  1.026   0.939    1.121  0.572
+initial_ENT          0.340   0.198    0.585  0.000
+[figure saved: figures/Fig16j_adjusted_complications.png]
+
+Fistula complication (text only): full model (odds ratios)
+                        OR  CI_low  CI_high      p
+const                0.126   0.075    0.213  0.000
+delay_30d            1.015   0.983    1.049  0.350
+age_at_presentation  1.049   0.931    1.182  0.434
+initial_ENT          0.538   0.235    1.227  0.140
+
+Summary (OR per 30-day delay, adjusted for age and initial ENT yes/no):
+                         Outcome   N  Events  Adjusted_OR_per_30d  CI_low  CI_high  p_value Status
+                Any complication 340     119                1.001   0.972    1.031    0.941 fitted
+Fistula complication (text only) 340      38                1.015   0.983    1.049    0.350 fitted
+
+----------------------------------------------------------------------------------------------------
+SYMPTOM ONSET -> FIRST ENT/ID VISIT, months (Fig16l, Fig16m, Fig16n)
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442; valid physician->specialist delay: 390; excluded for missing priorsymp: 88; ANALYZABLE: 302
+ Onset -> first physician    : median 0.25 (IQR 0-1); range 0-27; n=302; mean 1.12
+ First physician -> ENT/ID   : median 0.46 (IQR 0-1.54); range 0-49.18; n=302; mean 1.6
+ Onset -> ENT/ID (total)     : median 1.41 (IQR 0.69-2.58); range 0-76.18; n=302; mean 2.72
+
+By initial physician (Fig16n):
+                     Group   n  median   q1    q3
+Pediatrics/Family Medicine 118    1.56 0.74  2.77
+                       ENT  70    1.00 1.00  2.00
+                     Other  64    1.06 0.55  2.49
+            EM/Urgent Care  41    1.15 0.43  2.00
+           General surgery   3    4.04 2.27 15.14
+                      OMFS   1    5.52 5.52  5.52
+Kruskal-Wallis p=0.204
+First seen by ENT: median 1 (IQR 1-2); range 0-12; n=70
+Referred: median 1.45 (IQR 0.66-2.6); range 0-76.18; n=232 Mann-Whitney p=0.524
+
+Onset->specialist vs outcomes (Spearman, exploratory; no figure):
+                    Outcome   n    rho  p_value
+Disease duration (time_res) 254 0.4781   0.0000
+         Persistent disease 270 0.0367   0.5478
+           Any complication 271 0.1248   0.0400
+   Any intervention failure 286 0.0060   0.9192
+       Fistula complication 271 0.1931   0.0014
+Fig16l axis: values <= 8.1 months (95th percentile) drawn; 16 not drawn
+[figure saved: figures/Fig16l_onset_to_specialist_distribution.png]
+[figure saved: figures/Fig16m_onset_to_specialist_components.png]
+[figure saved: figures/Fig16n_onset_to_specialist_by_initial_physician.png]
+
+All associations are exploratory. Spearman with a 0/1 outcome compares delay ranks between groups.
+Figure axes are capped at the 95th percentile for readability; all statistics use every patient.

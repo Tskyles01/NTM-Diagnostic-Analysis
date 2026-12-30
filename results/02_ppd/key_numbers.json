@@ -1,0 +1,21 @@
+{
+ "ppd_sens_k": 23,
+ "ppd_sens_n": 46,
+ "ppd_sens_pct": 50.0,
+ "ppd_sens_ci_low": 34.90381524237057,
+ "ppd_sens_ci_high": 65.09618475762944,
+ "ppd_n_confirmed": 91,
+ "ppd_n_analyzed": 442,
+ "paired_all_n": 35,
+ "paired_all_discordant": 22,
+ "paired_all_ppdpos_qftneg": 21,
+ "paired_all_ppdneg_qftpos": 1,
+ "paired_all_mcnemar_p": 1.0967254638671875e-05,
+ "paired_all_kappa": -0.02393617021276597,
+ "paired_confirmed_n": 14,
+ "paired_confirmed_discordant": 10,
+ "paired_confirmed_ppdpos_qftneg": 10,
+ "paired_confirmed_ppdneg_qftpos": 0,
+ "paired_confirmed_mcnemar_p": 0.001953125,
+ "paired_confirmed_kappa": 0.041095890410958874
+}

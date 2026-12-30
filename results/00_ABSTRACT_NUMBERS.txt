@@ -1,0 +1,34 @@
+========================================================================================================================
+ABSTRACT NUMBERS: RECOMPUTED FROM THE DATA vs THE ABSTRACT TEXT
+========================================================================================================================
+Each row is one number in the abstract. 'Source folder' = results/<folder>/results.txt, where the
+full definition, denominator, 95% CI and figure for that number are printed.
+21 of 24 numbers match. DIFFERENT = check definitions or data version before submission.
+NOT AVAILABLE = the export does not contain the needed field (e.g. institution) - report it manually.
+
+Abstract statement                            Abstract                   Recomputed                 Status     Source folder
+------------------------------------------------------------------------------------------------------------------------
+Patients analyzed                             442                        442                        MATCH      01_cohort_presentation_imaging
+Institutions                                  6                          6                          MATCH      01_cohort_presentation_imaging
+Countries                                     3                          3                          MATCH      01_cohort_presentation_imaging
+Years (initial presentation date)             1999-2025                  1999-2025                  MATCH      01_cohort_presentation_imaging
+Median age, years (IQR)                       2 (1-3)                    2 (1-3)                    MATCH      01_cohort_presentation_imaging
+Female (of patients with sex recorded)        56.2%                      56.1%                      DIFFERENT  01_cohort_presentation_imaging
+Symptoms before initial presentation, months  0.25 (0-1; n=331)          0.25 (0-1; n=329)          DIFFERENT  01_cohort_presentation_imaging
+Peds/FM encounter -> first ENT/ID, days       31 (12-56.5; n=124)        31 (12-56.5; n=124)        MATCH      06_delay_to_specialist
+Imaging studies (modality recorded)           989                        983                        DIFFERENT  01_cohort_presentation_imaging
+  Ultrasound                                  47.1%                      47.1%                      MATCH      01_cohort_presentation_imaging
+  CT                                          30.8%                      30.8%                      MATCH      01_cohort_presentation_imaging
+  Chest radiograph                            15.1%                      15.1%                      MATCH      01_cohort_presentation_imaging
+  MRI                                         7.0%                       7.0%                       MATCH      01_cohort_presentation_imaging
+PPD sensitivity, confirmed NTM                23/46 (50.0%)              23/46 (50.0%)              MATCH      02_ppd
+QuantiFERON sensitivity, confirmed NTM        1/14 (7.1%)                1/14 (7.1%)                MATCH      03_quantiferon
+PPD vs QFT discordant (all paired)            22/35 (62.9%)              22/35 (62.9%)              MATCH      02_ppd
+Biopsy or excision                            418/442 (94.6%)            418/442 (94.6%)            MATCH      04_afb_pathology
+Patients with pathology read                  279                        279                        MATCH      04_afb_pathology
+AFB positive                                  106/279 (38.0%)            106/279 (38.0%)            MATCH      04_afb_pathology
+AFB positive, micro-confirmed                 38/76 (50.0%)              38/76 (50.0%)              MATCH      04_afb_pathology
+Necrotizing granulomas                        250/279 (89.6%)            250/279 (89.6%)            MATCH      04_afb_pathology
+AFB and/or necrotizing granulomas             255/279 (91.4%)            255/279 (91.4%)            MATCH      04_afb_pathology
+Delay vs complications, Spearman              rho=0.206, p<0.001         rho=0.206, p<0.001         MATCH      06_delay_to_specialist
+Adjusted OR per 30-day delay (95% CI); p      1.00 (0.97-1.03); p=0.941  1.00 (0.97-1.03); p=0.941  MATCH      06_delay_to_specialist

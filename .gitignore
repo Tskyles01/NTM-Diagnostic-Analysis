@@ -1,0 +1,52 @@
+# =====================================================================
+# PATIENT DATA - NEVER UPLOADED
+# Every CSV and spreadsheet anywhere in this folder is blocked, including
+# the REDCap export, patient-level audit files and the aggregate tables.
+# =====================================================================
+*.csv
+*.CSV
+*.tsv
+*.xlsx
+*.xlsm
+*.xls
+*.XLSX
+*.XLS
+*.ods
+*.sav
+*.dta
+*.sas7bdat
+*.parquet
+*.feather
+*.pkl
+*.rds
+*.RData
+
+# Everything in data/ except its README
+data/*
+!data/README.md
+
+# Patient-level outputs and synthetic test outputs
+results/patient_level/
+results_synthetic/
+
+# =====================================================================
+# UPLOADED ON PURPOSE (listed here so nobody blocks them by accident)
+#   results/**/results.txt        <- exact numbers, definitions, denominators
+#   results/00_ABSTRACT_NUMBERS.txt
+#   results/**/key_numbers.json
+#   results/**/figures/*.png
+# =====================================================================
+
+# Python / editor / OS clutter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

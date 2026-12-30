@@ -1,0 +1,767 @@
+####################################################################################################
+NTM DIAGNOSTIC ODYSSEY - ALL RESULTS IN ONE FILE
+Combined on 2026-12-30
+Each section below is an exact copy of one results file. Figures are in results/<section>/figures/.
+####################################################################################################
+
+CONTENTS
+  1. Abstract numbers check   (results/00_ABSTRACT_NUMBERS.txt)
+  2. 01_cohort_presentation_imaging   (results/01_cohort_presentation_imaging/results.txt)
+  3. 02_ppd   (results/02_ppd/results.txt)
+  4. 03_quantiferon   (results/03_quantiferon/results.txt)
+  5. 04_afb_pathology   (results/04_afb_pathology/results.txt)
+  6. 05_lymph_node_distribution   (results/05_lymph_node_distribution/results.txt)
+  7. 06_delay_to_specialist   (results/06_delay_to_specialist/results.txt)
+
+
+####################################################################################################
+# 1. ABSTRACT NUMBERS CHECK
+# source: results/00_ABSTRACT_NUMBERS.txt
+####################################################################################################
+
+========================================================================================================================
+ABSTRACT NUMBERS: RECOMPUTED FROM THE DATA vs THE ABSTRACT TEXT
+========================================================================================================================
+Each row is one number in the abstract. 'Source folder' = results/<folder>/results.txt, where the
+full definition, denominator, 95% CI and figure for that number are printed.
+21 of 24 numbers match. DIFFERENT = check definitions or data version before submission.
+NOT AVAILABLE = the export does not contain the needed field (e.g. institution) - report it manually.
+
+Abstract statement                            Abstract                   Recomputed                 Status     Source folder
+------------------------------------------------------------------------------------------------------------------------
+Patients analyzed                             442                        442                        MATCH      01_cohort_presentation_imaging
+Institutions                                  6                          6                          MATCH      01_cohort_presentation_imaging
+Countries                                     3                          3                          MATCH      01_cohort_presentation_imaging
+Years (initial presentation date)             1999-2025                  1999-2025                  MATCH      01_cohort_presentation_imaging
+Median age, years (IQR)                       2 (1-3)                    2 (1-3)                    MATCH      01_cohort_presentation_imaging
+Female (of patients with sex recorded)        56.2%                      56.1%                      DIFFERENT  01_cohort_presentation_imaging
+Symptoms before initial presentation, months  0.25 (0-1; n=331)          0.25 (0-1; n=329)          DIFFERENT  01_cohort_presentation_imaging
+Peds/FM encounter -> first ENT/ID, days       31 (12-56.5; n=124)        31 (12-56.5; n=124)        MATCH      06_delay_to_specialist
+Imaging studies (modality recorded)           989                        983                        DIFFERENT  01_cohort_presentation_imaging
+  Ultrasound                                  47.1%                      47.1%                      MATCH      01_cohort_presentation_imaging
+  CT                                          30.8%                      30.8%                      MATCH      01_cohort_presentation_imaging
+  Chest radiograph                            15.1%                      15.1%                      MATCH      01_cohort_presentation_imaging
+  MRI                                         7.0%                       7.0%                       MATCH      01_cohort_presentation_imaging
+PPD sensitivity, confirmed NTM                23/46 (50.0%)              23/46 (50.0%)              MATCH      02_ppd
+QuantiFERON sensitivity, confirmed NTM        1/14 (7.1%)                1/14 (7.1%)                MATCH      03_quantiferon
+PPD vs QFT discordant (all paired)            22/35 (62.9%)              22/35 (62.9%)              MATCH      02_ppd
+Biopsy or excision                            418/442 (94.6%)            418/442 (94.6%)            MATCH      04_afb_pathology
+Patients with pathology read                  279                        279                        MATCH      04_afb_pathology
+AFB positive                                  106/279 (38.0%)            106/279 (38.0%)            MATCH      04_afb_pathology
+AFB positive, micro-confirmed                 38/76 (50.0%)              38/76 (50.0%)              MATCH      04_afb_pathology
+Necrotizing granulomas                        250/279 (89.6%)            250/279 (89.6%)            MATCH      04_afb_pathology
+AFB and/or necrotizing granulomas             255/279 (91.4%)            255/279 (91.4%)            MATCH      04_afb_pathology
+Delay vs complications, Spearman              rho=0.206, p<0.001         rho=0.206, p<0.001         MATCH      06_delay_to_specialist
+Adjusted OR per 30-day delay (95% CI); p      1.00 (0.97-1.03); p=0.941  1.00 (0.97-1.03); p=0.941  MATCH      06_delay_to_specialist
+
+
+####################################################################################################
+# 2. 01_COHORT_PRESENTATION_IMAGING
+# source: results/01_cohort_presentation_imaging/results.txt
+####################################################################################################
+
+====================================================================================================
+COHORT, DEMOGRAPHICS, PRESENTATION TIMING AND IMAGING USE
+Figures reproduced: none (text results only)
+Produced by: scripts/s01_cohort_presentation_imaging.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  COHORT
+    Eligible = every patient (one non-repeating row each) EXCEPT patients with the inclusion criterion
+               "None of the above" checked (inclusion_criteria___10 = 1). Same rule in every script.
+  DEMOGRAPHICS
+    Age = age (auto-calculated age at presentation, years). Sex = sex (F / M); % female uses patients with sex recorded.
+    Country = country (country of residence). Institution = redcap_data_access_group, IF the export contains it
+    (otherwise the number of institutions must be reported from the study records).
+    Study years = calendar years of physpresent_dt (date of initial presentation to any physician).
+  PRESENTATION
+    Symptom duration before initial presentation = priorsymp (months, entered by the abstractor; not from dates).
+    Initial physician = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
+  IMAGING
+    One imaging study = one row of the repeating 'imaging' instrument belonging to an eligible patient.
+    Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Percentages use studies with a recorded modality.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT
+----------------------------------------------------------------------------------------------------
+Patient records in export: 446
+Excluded: 'None of the above' inclusion criterion: 4
+ELIGIBLE PATIENTS (denominator for the whole paper): 442
+
+----------------------------------------------------------------------------------------------------
+DEMOGRAPHICS
+----------------------------------------------------------------------------------------------------
+Age at presentation (years): median 2 (IQR 1-3); range 0-17; n=430
+Female: 248/442 (56.1%; exact 95% CI 51.3-60.8)  (sex blank/other for 0)
+Female using all eligible patients as denominator: 248/442 (56.1%)
+Country of residence:
+country
+USA    322
+CAN    110
+BEL     10
+Institution (redcap_data_access_group):
+redcap_data_access_group
+mayo_clinic           144
+childrens_minnesot    117
+the_hospital_for_s    110
+lurie_childrens_ho     33
+phoenix_childrens      28
+antwerp_university     10
+Year of initial presentation: 1999-2025 (date recorded for 430/442)
+
+----------------------------------------------------------------------------------------------------
+PRESENTATION
+----------------------------------------------------------------------------------------------------
+Months of symptoms before initial presentation (priorsymp): median 0.25 (IQR 0-1); range 0-27; n=329
+  priorsymp blank for 113 of 442 eligible patients
+
+Specialty of the initial physician (phys):
+         Initial physician  Patients  % of eligible
+Pediatrics/Family Medicine       142           32.1
+                       ENT       129           29.2
+                     Other        81           18.3
+            EM/Urgent Care        56           12.7
+                   (blank)        22            5.0
+           General surgery        11            2.5
+                      OMFS         1            0.2
+
+----------------------------------------------------------------------------------------------------
+IMAGING
+----------------------------------------------------------------------------------------------------
+
+Eligible patients (used in abstract): imaging rows 989; with modality recorded 983; patients with >=1 imaging study 409
+        Modality  Studies  % of studies with modality  Patients with >=1
+      Ultrasound      463                        47.1                281
+              CT      303                        30.8                259
+             MRI       69                         7.0                 54
+Chest radiograph      148                        15.1                119
+
+All records in export (reference only): imaging rows 995; with modality recorded 989; patients with >=1 imaging study 411
+        Modality  Studies  % of studies with modality  Patients with >=1
+      Ultrasound      466                        47.1                283
+              CT      305                        30.8                261
+             MRI       69                         7.0                 54
+Chest radiograph      149                        15.1                120
+
+
+####################################################################################################
+# 3. 02_PPD
+# source: results/02_ppd/results.txt
+####################################################################################################
+
+====================================================================================================
+DOES PPD DETECT NTM? PPD SENSITIVITY AND PPD VS QUANTIFERON AGREEMENT
+Figures reproduced: fig1_ppd_sensitivity, fig2_ppd_result_by_confirmation_source, fig3_ppd_vs_quantiferon
+Produced by: scripts/s02_ppd.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 02_ppd_diagnosis.py (same logic).
+  QUESTION
+    How often is the PPD (tuberculin skin test) positive in children with microbiologically confirmed NTM,
+    and how often do PPD and QuantiFERON-TB Gold disagree?
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+  MICROBIOLOGICALLY CONFIRMED NTM
+    "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
+    OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (any repeating instance).
+    PCR text = positive if it names an NTM (mycobacter, MAC, avium, intracellulare, haemophilum, chelonae,
+    abscessus, fortuitum, szulgai, atypical); negative if it starts with "No"/"Negative"; "Not reported" = no
+    result; anything else = unclassified (listed in results/patient_level, never in this file).
+  PPD RESULT
+    ppd: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never counted negative).
+  SENSITIVITY = PPD positive / (PPD positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
+  PPD vs QUANTIFERON (paired testing) = patients with BOTH tests positive or negative.
+    Discordant = PPD+/QFT- or PPD-/QFT+. Exact McNemar test; Cohen's kappa (normal-approximation CI).
+    The abstract's "paired testing" figure uses ALL eligible patients with both tests.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW
+----------------------------------------------------------------------------------------------------
+                                               Step   n
+                  Patients in export (one row each) 446
+  Excluded: "None of the above" inclusion criterion   4
+                       Patients analyzed (eligible) 442
+  Confirmed NTM (culture criterion OR positive PCR)  91
+                             Culture criterion only  56
+           PCR only (culture criterion not checked)  23
+                                      Culture + PCR  12
+           Confirmed NTM with PPD positive/negative  46
+        Confirmed NTM with PPD not obtained / blank  45
+
+----------------------------------------------------------------------------------------------------
+SENSITIVITY OF PPD AMONG MICROBIOLOGICALLY CONFIRMED NTM (fig1_ppd_sensitivity.png)
+----------------------------------------------------------------------------------------------------
+PPD positive among confirmed NTM with a PPD result: 23/46 (50.0%; exact 95% CI 34.9-65.1)
+
+By how NTM was confirmed:
+       source  n  positive  sensitivity_pct  ci_low  ci_high
+ Culture only 27        14             51.9    31.9     71.3
+     PCR only 13         7             53.8    25.1     80.8
+Culture + PCR  6         2             33.3     4.3     77.7
+
+----------------------------------------------------------------------------------------------------
+EXPLORATORY: 'SPECIFICITY' / PPV / NPV (comparison group is NOT proven NTM-negative)
+----------------------------------------------------------------------------------------------------
+TP=23 FN=23 FP=42 TN=59
+Specificity 59/101 (58.4%; exact 95% CI 48.2-68.1)
+PPV 35.4%
+NPV 72.0%
+CAUTION: comparison group = eligible patients NOT culture/PCR-confirmed. They met other inclusion
+criteria (most probably have NTM), so these values are not true specificity. Do not report as such.
+
+----------------------------------------------------------------------------------------------------
+PPD POSITIVITY AMONG ALL ELIGIBLE NTM PATIENTS (incl. clinically diagnosed; text only)
+----------------------------------------------------------------------------------------------------
+All eligible NTM: PPD positive 65/147 (44.2%; exact 95% CI 36.0-52.6); tested pos/neg 147 of 442
+Lab-confirmed (culture and/or PCR): PPD positive 23/46 (50.0%; exact 95% CI 34.9-65.1); tested pos/neg 46 of 91
+Clinical / other (no culture, no PCR): PPD positive 42/101 (41.6%; exact 95% CI 31.9-51.8); tested pos/neg 101 of 351
+Lab-confirmed vs clinical/other positivity: Fisher exact p=0.374
+
+PPD status (not obtained and blank are NOT counted as negative):
+                                Group  positive  negative  not obtained  blank
+                     All eligible NTM        65        82           147    148
+   Lab-confirmed (culture and/or PCR)        23        23            37      8
+Clinical / other (no culture, no PCR)        42        59           110    140
+
+PCR free-text entries classified: 72 (unclassified: 0). Review them in results/patient_level/ (not uploaded).
+[figure saved: figures/fig1_ppd_sensitivity.png]
+
+PPD result by NTM confirmation source (counts shown in fig2_ppd_result_by_confirmation_source.png):
+Confirmation source  negative  positive
+      Culture + PCR         4         2
+       Culture only        13        14
+           PCR only         6         7
+            Neither        59        42
+[figure saved: figures/fig2_ppd_result_by_confirmation_source.png]
+
+----------------------------------------------------------------------------------------------------
+PPD vs QUANTIFERON GOLD (paired positive/negative results only; fig3_ppd_vs_quantiferon)
+----------------------------------------------------------------------------------------------------
+
+All analyzed patients: paired n=35
+         QFT neg  QFT pos
+PPD neg       12        1
+PPD pos       21        1
+  Discordant (either direction): 22/35 (62.9%; exact 95% CI 44.9-78.5)
+    PPD+/QFT- = 21;  PPD-/QFT+ = 1
+  % agreement 37.1; exact McNemar p=1.1e-05
+  Cohen kappa -0.024 (95% CI -0.285 to 0.237)
+
+Confirmed NTM only: paired n=14
+         QFT neg  QFT pos
+PPD neg        3        0
+PPD pos       10        1
+  Discordant (either direction): 10/14 (71.4%; exact 95% CI 41.9-91.6)
+    PPD+/QFT- = 10;  PPD-/QFT+ = 0
+  % agreement 28.6; exact McNemar p=0.00195
+  Cohen kappa 0.041 (95% CI -0.277 to 0.359)
+[figure saved: figures/fig3_ppd_vs_quantiferon.png]
+
+Small paired counts: interpret kappa and McNemar cautiously.
+
+
+####################################################################################################
+# 4. 03_QUANTIFERON
+# source: results/03_quantiferon/results.txt
+####################################################################################################
+
+====================================================================================================
+DOES QUANTIFERON-TB GOLD DETECT NTM? QUANTIFERON SENSITIVITY
+Figures reproduced: fig1_quantiferon_sensitivity, fig2_quantiferon_result_by_confirmation_source
+Produced by: scripts/s03_quantiferon.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 03_quant_gold.py (same logic).
+  QUESTION
+    How often is QuantiFERON-TB Gold (QFT) positive in children with microbiologically confirmed NTM?
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+  MICROBIOLOGICALLY CONFIRMED NTM
+    "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
+    OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (same rule as 02_ppd).
+  QUANTIFERON RESULT
+    quant_gold: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never negative).
+  SENSITIVITY = QFT positive / (QFT positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
+  PPD vs QFT agreement is reported once, in 02_ppd/results.txt (the original fig3 here was the same table transposed).
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW
+----------------------------------------------------------------------------------------------------
+                                                 Step   n
+                    Patients in export (one row each) 446
+    Excluded: "None of the above" inclusion criterion   4
+                         Patients analyzed (eligible) 442
+    Confirmed NTM (culture criterion OR positive PCR)  91
+                               Culture criterion only  56
+             PCR only (culture criterion not checked)  23
+                                        Culture + PCR  12
+     Confirmed NTM with QuantiFERON positive/negative  14
+  Confirmed NTM with QuantiFERON not obtained / blank  77
+
+----------------------------------------------------------------------------------------------------
+SENSITIVITY OF QUANTIFERON AMONG MICROBIOLOGICALLY CONFIRMED NTM (fig1_quantiferon_sensitivity.png)
+----------------------------------------------------------------------------------------------------
+QuantiFERON positive among confirmed NTM with a QuantiFERON result: 1/14 (7.1%; exact 95% CI 0.2-33.9)
+
+By how NTM was confirmed:
+       source  n  positive  sensitivity_pct  ci_low  ci_high
+ Culture only  9         1             11.1     0.3     48.2
+     PCR only  3         0              0.0     0.0     70.8
+Culture + PCR  2         0              0.0     0.0     84.2
+
+----------------------------------------------------------------------------------------------------
+EXPLORATORY: 'SPECIFICITY' / PPV / NPV (comparison group is NOT proven NTM-negative)
+----------------------------------------------------------------------------------------------------
+TP=1 FN=13 FP=2 TN=33
+Specificity 33/35 (94.3%; exact 95% CI 80.8-99.3)
+PPV 33.3%
+NPV 71.7%
+CAUTION: comparison group = eligible patients NOT culture/PCR-confirmed. They met other inclusion
+criteria (most probably have NTM), so these values are not true specificity. Do not report as such.
+
+----------------------------------------------------------------------------------------------------
+QUANTIFERON POSITIVITY AMONG ALL ELIGIBLE NTM PATIENTS (incl. clinically diagnosed; text only)
+----------------------------------------------------------------------------------------------------
+All eligible NTM: QuantiFERON positive 3/49 (6.1%; exact 95% CI 1.3-16.9); tested pos/neg 49 of 442
+Lab-confirmed (culture and/or PCR): QuantiFERON positive 1/14 (7.1%; exact 95% CI 0.2-33.9); tested pos/neg 14 of 91
+Clinical / other (no culture, no PCR): QuantiFERON positive 2/35 (5.7%; exact 95% CI 0.7-19.2); tested pos/neg 35 of 351
+Lab-confirmed vs clinical/other positivity: Fisher exact p=1
+
+QuantiFERON status (not obtained and blank are NOT counted as negative):
+                                Group  positive  negative  not obtained  blank
+                     All eligible NTM         3        46           225    168
+   Lab-confirmed (culture and/or PCR)         1        13            63     14
+Clinical / other (no culture, no PCR)         2        33           162    154
+
+PCR free-text entries classified: 72 (unclassified: 0). Review them in results/patient_level/ (not uploaded).
+[figure saved: figures/fig1_quantiferon_sensitivity.png]
+
+QuantiFERON result by NTM confirmation source (counts shown in fig2_quantiferon_result_by_confirmation_source.png):
+Confirmation source  negative  positive
+      Culture + PCR         2         0
+       Culture only         8         1
+           PCR only         3         0
+            Neither        33         2
+[figure saved: figures/fig2_quantiferon_result_by_confirmation_source.png]
+
+PPD vs QuantiFERON agreement: see results/02_ppd/results.txt
+
+
+####################################################################################################
+# 5. 04_AFB_PATHOLOGY
+# source: results/04_afb_pathology/results.txt
+####################################################################################################
+
+====================================================================================================
+AFB STAINING AND NECROTIZING GRANULOMAS ON PATHOLOGY (ALL NTM PATIENTS)
+Figures reproduced: fig0_cohort_flow, fig1_afb_and_necrotizing, fig2_afb_by_identification_source
+Produced by: scripts/s04_afb_pathology.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 04_afb_stain_all_ntm.py (same logic).
+  QUESTION
+    How often does pathology show AFB and/or necrotizing granulomas in children with NTM?
+  POPULATION
+    ALL eligible patients (everyone except "None of the above", inclusion_criteria___10 = 1).
+    Culture/PCR confirmation is NOT required. Lab-confirmed (culture criterion inclusion_criteria___1 and/or a
+    positive NTM result in biop_pcr_results on an intervention instance) vs clinical/other is a subgroup only.
+  BIOPSY OR EXCISION = >= 1 intervention instance with int_type 3 or 4.
+    NOTE: int_type 3 includes I&D, I&C, FNA, incisional/excisional/core biopsy and selective neck dissection;
+    int_type 4 = complete excision. So this count is "any tissue procedure", not only diagnostic biopsy.
+  PATHOLOGY READ AVAILABLE = an intervention instance with int_type 3 or 4 AND any biop_loc___* = 1 AND at least
+    one biop_pathread_*___* box checked. Patients are counted once (any qualifying instance).
+  AFB+ = any biop_pathread_<level>___4 = 1. Necrotizing granulomas = any biop_pathread_<level>___1 = 1
+    (levels: lvl1a lvl1b lvl2a lvl2b lvl3 lvl4 lvl5a lvl5b lvl6 pot pph smg oth).
+    An unchecked AFB box means AFB was not reported positive; it does not prove a negative stain.
+    Because the population includes patients without lab confirmation, the overall AFB figure is
+    "% AFB positive", not true sensitivity; sensitivity applies to the lab-confirmed subgroup only.
+  AFB vs CULTURE (text only): culture positive = culture criterion checked; culture negative = criterion not
+    checked AND biop_mbculture = 1 on a biopsy/excision; otherwise unknown. In the clinical/other subgroup
+    everyone with known culture is culture-negative by definition, so rely on the lab-confirmed row.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW (fig0_cohort_flow)
+----------------------------------------------------------------------------------------------------
+                                                                  Step   n
+                                     Patients in export (one row each) 446
+                     Excluded: "None of the above" inclusion criterion   4
+                  ALL NTM patients analyzed (culture/PCR NOT required) 442
+        of which lab-confirmed (culture criterion and/or positive PCR)  91
+                                   of which clinical / other (neither) 351
+                            Had a biopsy or excision (int_type 3 or 4) 418
+                               with a node location (biop_loc checked) 309
+                         PATHOLOGY READ AVAILABLE (primary population) 279
+                                                         lab-confirmed  76
+                                                      clinical / other 203
+   biopsy with location but NO biop_pathread fields checked (excluded)  30
+No biopsy/excision with node location = no pathology report (excluded) 133
+
+Biopsy or excision (any int_type 3 or 4): 418/442 (94.6%; exact 95% CI 92.0-96.5)
+
+----------------------------------------------------------------------------------------------------
+PRIMARY: AFB AND NECROTIZING GRANULOMAS AMONG PATIENTS WITH A PATHOLOGY READ (fig1)
+----------------------------------------------------------------------------------------------------
+AFB positive:                       106/279 (38.0%; exact 95% CI 32.3-44.0)
+Necrotizing granulomas:             250/279 (89.6%; exact 95% CI 85.4-92.9)
+AFB and necrotizing granulomas:     101/279 (36.2%; exact 95% CI 30.6-42.1)
+AFB and/or necrotizing granulomas:  255/279 (91.4%; exact 95% CI 87.5-94.4)
+
+By subgroup (numbers in fig1):
+                             group                measure   k   n  percent  ci_low  ci_high
+                 All NTM (primary)           AFB positive 106 279     38.0    32.3     44.0
+                 All NTM (primary) Necrotizing granulomas 250 279     89.6    85.4     92.9
+Lab-confirmed (culture and/or PCR)           AFB positive  38  76     50.0    38.3     61.7
+Lab-confirmed (culture and/or PCR) Necrotizing granulomas  70  76     92.1    83.6     97.0
+                  Clinical / other           AFB positive  68 203     33.5    27.0     40.4
+                  Clinical / other Necrotizing granulomas 180 203     88.7    83.5     92.7
+
+Lab-confirmed vs clinical/other (Fisher exact): AFB p=0.013; necrotizing granulomas p=0.511
+
+----------------------------------------------------------------------------------------------------
+AFB POSITIVE BY HOW THE NTM PATIENT WAS IDENTIFIED (fig2)
+----------------------------------------------------------------------------------------------------
+                    source   n  afb_pos  afb_not_reported  percent  ci_low  ci_high
+             Culture + PCR  12        7                 5     58.3    27.7     84.8
+              Culture only  43       22                21     51.2    35.5     66.7
+                  PCR only  21        9                12     42.9    21.8     66.0
+Neither (clinical / other) 203       68               135     33.5    27.0     40.4
+
+----------------------------------------------------------------------------------------------------
+AFB STAIN vs MYCOBACTERIAL CULTURE (text only; exact McNemar)
+----------------------------------------------------------------------------------------------------
+All NTM with pathology read: n=248
+  AFB neg/culture pos=26; AFB pos/culture neg=61; % agreement 64.9; exact McNemar p=0.000224
+Lab-confirmed with pathology read: n=75
+  AFB neg/culture pos=26; AFB pos/culture neg=9; % agreement 53.3; exact McNemar p=0.00599
+Clinical / other with pathology read: n=173
+  AFB neg/culture pos=0; AFB pos/culture neg=52; % agreement 69.9; exact McNemar p=4.44e-16
+Only the lab-confirmed row is interpretable (see DEFINITIONS).
+[figure saved: figures/fig0_cohort_flow.png]
+[figure saved: figures/fig1_afb_and_necrotizing.png]
+[figure saved: figures/fig2_afb_by_identification_source.png]
+
+Only patients with a biopsy/excision and a pathology read are included, so results do not apply to
+patients managed without tissue. Clinical/other patients have no lab confirmation; some may not be true NTM.
+
+
+####################################################################################################
+# 6. 05_LYMPH_NODE_DISTRIBUTION
+# source: results/05_lymph_node_distribution/results.txt
+####################################################################################################
+
+====================================================================================================
+LYMPH NODE LEVELS: PATHOLOGY-POSITIVE LEVELS AND EARLIEST PHYSICAL EXAM
+Figures reproduced: Fig14a_pathology_infected_levels, Fig14c_first_physical_exam_distribution, 14d_first_exam_lymph_appear
+Produced by: scripts/s05_lymph_node_distribution.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 14_lymph_node_analysis.py (pathology distribution + earliest physical exam only).
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+    A checked box = 1; blanks are missing, not negative. No patient-level symptom is assigned to a particular node.
+  PATHOLOGY (Fig14a)
+    Across ALL intervention instances, a level counts once per patient if any instance has that finding.
+    Pathology cohort = eligible patients with ANY pathology finding box checked at ANY level
+    (codes 1-7 and 9 = benign; the 'oth' specimen uses code 8 for benign).
+    Infected level = necrotizing granulomas (code 1) OR AFB+ (code 4) at that level.
+    Levels: Ia Ib IIa IIb III IV Va Vb VI, parotid, parapharyngeal, submandibular gland, other specimen.
+    NOTE: this cohort is any pathology read on any intervention; 04_afb_pathology additionally requires
+    int_type 3/4 and a biop_loc box, so the two denominators can differ.
+  EARLIEST PHYSICAL EXAM (Fig14c, 14d_first_exam_lymph_appear)
+    One exam per patient = earliest pe_dt, then lowest repeat instance, then file order (missing dates last).
+    Node-level denominator = patients whose earliest exam has any lymph___* response.
+    Exam level V is undivided; exam level 6 is PAROTID (not cervical level VI); 7 parapharyngeal; 8 retropharyngeal.
+    Appearance denominator = earliest exams with any lymph_appear___* response.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+Eligible patient records (excluding explicit none-of-above): 442
+
+----------------------------------------------------------------------------------------------------
+PATHOLOGY: LEVELS WITH NECROTIZING GRANULOMAS OR AFB+ (Fig14a; n=279)
+----------------------------------------------------------------------------------------------------
+Patients with any pathology read: 279; with >=1 positive level: 255
+              Level  Patients affected  Denominator  Percent  95% CI low  95% CI high  Patients with any read at level  % positive among reads at level
+           Level Ia                 15          279      5.4         3.0          8.7                               17                             88.2
+           Level Ib                 77          279     27.6        22.4         33.2                               82                             93.9
+          Level IIa                139          279     49.8        43.8         55.8                              172                             80.8
+          Level IIb                 68          279     24.4        19.5         29.8                               90                             75.6
+          Level III                 49          279     17.6        13.3         22.5                               67                             73.1
+           Level IV                 16          279      5.7         3.3          9.1                               19                             84.2
+           Level Va                 18          279      6.5         3.9         10.0                               21                             85.7
+           Level Vb                  8          279      2.9         1.2          5.6                                9                             88.9
+           Level VI                  1          279      0.4         0.0          2.0                                1                            100.0
+            Parotid                 52          279     18.6        14.2         23.7                               69                             75.4
+     Parapharyngeal                  2          279      0.7         0.1          2.6                                2                            100.0
+Submandibular gland                 19          279      6.8         4.1         10.4                               23                             82.6
+     Other specimen                 13          279      4.7         2.5          7.8                               17                             76.5
+[figure saved: figures/Fig14a_pathology_infected_levels.png]
+
+Number of pathology-positive levels per patient:
+ Number of positive levels  Patients
+                         0        24
+                         1       137
+                         2        63
+                         3        27
+                         4        14
+                         5         8
+                         6         5
+                         7         1
+
+----------------------------------------------------------------------------------------------------
+EARLIEST PHYSICAL EXAM: NODE LEVELS (Fig14c; n=414)
+----------------------------------------------------------------------------------------------------
+Eligible patients with >=1 physical exam: 414; earliest exam has node data: 414; earliest exam undated: 3
+              Level  Patients affected  Denominator  Percent  95% CI low  95% CI high
+           Level Ia                 11          414      2.7         1.3          4.7
+           Level Ib                133          414     32.1        27.6         36.9
+          Level IIa                152          414     36.7        32.1         41.6
+          Level IIb                 51          414     12.3         9.3         15.9
+          Level III                 26          414      6.3         4.1          9.1
+           Level IV                  7          414      1.7         0.7          3.5
+Level V (undivided)                 22          414      5.3         3.4          7.9
+            Parotid                 63          414     15.2        11.9         19.0
+     Parapharyngeal                  2          414      0.5         0.1          1.7
+    Retropharyngeal                  2          414      0.5         0.1          1.7
+[figure saved: figures/Fig14c_first_physical_exam_distribution.png]
+
+----------------------------------------------------------------------------------------------------
+EARLIEST PHYSICAL EXAM: NODE APPEARANCE (14d_first_exam_lymph_appear; n=414)
+----------------------------------------------------------------------------------------------------
+                      Finding  Patients  Denominator  Percent  95% CI low  95% CI high
+                    Nontender       210          414     50.7        45.8         55.6
+                       Tender        76          414     18.4        14.7         22.4
+                    Fluctuant        26          414      6.3         4.1          9.1
+                         Soft        45          414     10.9         8.0         14.3
+                         Firm       114          414     27.5        23.3         32.1
+                 Erythematous        90          414     21.7        17.9         26.0
+                      Fistula        26          414      6.3         4.1          9.1
+Violaceous skin discoloration        60          414     14.5        11.2         18.3
+[figure saved: figures/14d_first_exam_lymph_appear.png]
+
+
+####################################################################################################
+# 7. 06_DELAY_TO_SPECIALIST
+# source: results/06_delay_to_specialist/results.txt
+####################################################################################################
+
+====================================================================================================
+DELAY TO SPECIALIST (ENT/ID) CARE AND ITS ASSOCIATION WITH OUTCOMES
+Figures reproduced: Fig16a, Fig16c, Fig16e, Fig16f, Fig16g, Fig16h, Fig16i, Fig16j (adjusted model cited in abstract), Fig16l, Fig16m, Fig16n
+Produced by: scripts/s06_delay_to_specialist.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 16_delay_to_specialist_care.py (same logic).
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). One row per patient.
+  DELAY TO SPECIALIST (days) = first ENT/ID date - date of initial presentation to any physician (physpresent_dt).
+    First ENT/ID date = earlier of (a) idpresent_dt (first ID visit) and (b) earliest physical exam with pe_phys = 1 (ENT).
+    phys = 1 (initial physician was ENT) -> delay = 0 days.
+    Excluded (not imputed): missing physpresent_dt; no dated ENT/ID visit; negative delay (contradictory dates).
+  INITIAL PHYSICIAN = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
+  OUTCOMES (patient level, at last follow-up; require followup = 1 unless stated)
+    Persistent/recurrent disease = persistent_disease.
+    Any complication = any comp___1-5 checked (missing if followup != 1 or all comp boxes blank).
+    Fistula complication = comp___2.
+    Any intervention failure = txfail = 1 on ANY intervention instance (does not require followup; blank if all blank).
+  TESTS (exploratory, unadjusted unless stated)
+    Spearman rank correlation of delay (days) with each outcome (binary outcomes coded 0/1).
+    Kruskal-Wallis across initial-physician groups with >= 2 patients.
+    Sensitivity analysis: same Spearman correlations after excluding patients first seen by ENT (phys = 1).
+    Adjusted model (Fig16j): logistic regression (GLM binomial) of any complication on delay per 30 days
+    + age at presentation (age) + initial physician was ENT (yes/no). Fitted only if n >= 30 and >= 10 events
+    and >= 10 non-events. Treatment modality is NOT adjusted for (it is a mediator).
+  SYMPTOM ONSET -> FIRST ENT/ID (months) = priorsymp + delay_days / 30.4375.
+    priorsymp is entered in months, so onset is approximate; no onset date is invented.
+    Requires BOTH a valid delay AND priorsymp. First seen by ENT -> onset-to-specialist = priorsymp.
+  FIGURE AXES (display only)
+    Distribution and box plots (Fig16a, 16e-16h, 16l, 16m) show values up to the 95th percentile so extreme
+    outliers do not stretch the axes. Hidden values are counted on each figure and printed below.
+    EVERY statistic (medians, IQRs, Spearman, Kruskal-Wallis, models) still uses ALL data.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW: INITIAL PHYSICIAN -> FIRST ENT/ID VISIT
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442
+                delay_status  Patients
+                    eligible       390
+    no_dated_ENT_or_ID_visit        30
+        missing_initial_date        12
+negative_delay_date_conflict        10
+VALID DELAYS: 390
+
+----------------------------------------------------------------------------------------------------
+DELAY DISTRIBUTION (Fig16a)
+----------------------------------------------------------------------------------------------------
+Days from initial physician visit to first ENT/ID visit: median 9 (IQR 0-41.75); range 0-3339; n=390
+Delay = 0 days (first seen by ENT or same day): 151
+Fig16a axis: delays <= 191 days (95th percentile) drawn; 20 longer delays not drawn
+[figure saved: figures/Fig16a_delay_distribution.png]
+
+----------------------------------------------------------------------------------------------------
+DELAY BY INITIAL PHYSICIAN (Fig16c)
+----------------------------------------------------------------------------------------------------
+                     Group   n  median    q1     q3
+                       ENT 129     0.0   0.0   0.00
+Pediatrics/Family Medicine 124    31.0  12.0  56.50
+                     Other  71    22.0   7.5  59.00
+            EM/Urgent Care  49    16.0   5.0  34.00
+           General surgery   6    11.0   2.5  50.25
+                      OMFS   1   107.0 107.0 107.00
+Kruskal-Wallis across 5 groups: H=231.87, p<0.001
+[figure saved: figures/Fig16c_delay_by_initial_physician.png]
+
+Pediatrics/Family Medicine -> first ENT/ID: median 31 days (IQR 12-56.5); n=124
+
+----------------------------------------------------------------------------------------------------
+DELAY vs OUTCOMES: SPEARMAN (Fig16e-16h; unadjusted, exploratory)
+----------------------------------------------------------------------------------------------------
+Fig16e_delay_vs_persistent_disease.png: y-axis shows delays <= 202 days (95th percentile); 14 not drawn
+[figure saved: figures/Fig16e_delay_vs_persistent_disease.png]
+Fig16f_delay_vs_complications.png: y-axis shows delays <= 173 days (95th percentile); 17 not drawn
+[figure saved: figures/Fig16f_delay_vs_complications.png]
+Fig16g_delay_vs_intervention_failure.png: y-axis shows delays <= 208 days (95th percentile); 15 not drawn
+[figure saved: figures/Fig16g_delay_vs_intervention_failure.png]
+Fig16h_delay_vs_fistula.png: y-axis shows delays <= 173 days (95th percentile); 17 not drawn
+[figure saved: figures/Fig16h_delay_vs_fistula.png]
+                         Outcome   N  N_no  N_yes  Median_delay_no_days  Median_delay_yes_days  Spearman_rho  Spearman_p
+    Persistent/recurrent disease 287   264     23                  16.0                   26.0        0.0247      0.6771
+     Any documented complication 340   221    119                   6.0                   19.0        0.2056      0.0001
+Any intervention instance failed 300    53    247                   5.0                   19.0        0.1377      0.0170
+            Fistula complication 340   302     38                  10.0                   16.0        0.0675      0.2141
+
+Delay vs time_res (months, followup = 1): rho=0.173, p=0.005, n=267 (no figure)
+
+----------------------------------------------------------------------------------------------------
+SENSITIVITY: EXCLUDE PATIENTS FIRST SEEN BY ENT (Fig16i)
+----------------------------------------------------------------------------------------------------
+Patients with a valid delay who were first seen by a non-ENT physician: 261
+                 Outcome   n    rho  p_value
+        Disease duration 207 0.3893   0.0000
+      Persistent disease 223 0.0486   0.4702
+        Any complication 230 0.0896   0.1756
+Any intervention failure 240 0.0628   0.3323
+    Fistula complication 230 0.0533   0.4211
+[figure saved: figures/Fig16i_sensitivity_excluding_initial_ENT.png]
+
+----------------------------------------------------------------------------------------------------
+ADJUSTED LOGISTIC MODELS: delay per 30 days + age + initial ENT (Fig16j = any complication)
+----------------------------------------------------------------------------------------------------
+
+Any complication: full model (odds ratios)
+                        OR  CI_low  CI_high      p
+const                0.682   0.478    0.974  0.035
+delay_30d            1.001   0.972    1.031  0.941
+age_at_presentation  1.026   0.939    1.121  0.572
+initial_ENT          0.340   0.198    0.585  0.000
+[figure saved: figures/Fig16j_adjusted_complications.png]
+
+Fistula complication (text only): full model (odds ratios)
+                        OR  CI_low  CI_high      p
+const                0.126   0.075    0.213  0.000
+delay_30d            1.015   0.983    1.049  0.350
+age_at_presentation  1.049   0.931    1.182  0.434
+initial_ENT          0.538   0.235    1.227  0.140
+
+Summary (OR per 30-day delay, adjusted for age and initial ENT yes/no):
+                         Outcome   N  Events  Adjusted_OR_per_30d  CI_low  CI_high  p_value Status
+                Any complication 340     119                1.001   0.972    1.031    0.941 fitted
+Fistula complication (text only) 340      38                1.015   0.983    1.049    0.350 fitted
+
+----------------------------------------------------------------------------------------------------
+SYMPTOM ONSET -> FIRST ENT/ID VISIT, months (Fig16l, Fig16m, Fig16n)
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442; valid physician->specialist delay: 390; excluded for missing priorsymp: 88; ANALYZABLE: 302
+ Onset -> first physician    : median 0.25 (IQR 0-1); range 0-27; n=302; mean 1.12
+ First physician -> ENT/ID   : median 0.46 (IQR 0-1.54); range 0-49.18; n=302; mean 1.6
+ Onset -> ENT/ID (total)     : median 1.41 (IQR 0.69-2.58); range 0-76.18; n=302; mean 2.72
+
+By initial physician (Fig16n):
+                     Group   n  median   q1    q3
+Pediatrics/Family Medicine 118    1.56 0.74  2.77
+                       ENT  70    1.00 1.00  2.00
+                     Other  64    1.06 0.55  2.49
+            EM/Urgent Care  41    1.15 0.43  2.00
+           General surgery   3    4.04 2.27 15.14
+                      OMFS   1    5.52 5.52  5.52
+Kruskal-Wallis p=0.204
+First seen by ENT: median 1 (IQR 1-2); range 0-12; n=70
+Referred: median 1.45 (IQR 0.66-2.6); range 0-76.18; n=232 Mann-Whitney p=0.524
+
+Onset->specialist vs outcomes (Spearman, exploratory; no figure):
+                    Outcome   n    rho  p_value
+Disease duration (time_res) 254 0.4781   0.0000
+         Persistent disease 270 0.0367   0.5478
+           Any complication 271 0.1248   0.0400
+   Any intervention failure 286 0.0060   0.9192
+       Fistula complication 271 0.1931   0.0014
+Fig16l axis: values <= 8.1 months (95th percentile) drawn; 16 not drawn
+[figure saved: figures/Fig16l_onset_to_specialist_distribution.png]
+[figure saved: figures/Fig16m_onset_to_specialist_components.png]
+[figure saved: figures/Fig16n_onset_to_specialist_by_initial_physician.png]
+
+All associations are exploratory. Spearman with a 0/1 outcome compares delay ranks between groups.
+Figure axes are capped at the 95th percentile for readability; all statistics use every patient.

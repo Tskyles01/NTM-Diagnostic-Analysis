@@ -1,0 +1,120 @@
+====================================================================================================
+DOES PPD DETECT NTM? PPD SENSITIVITY AND PPD VS QUANTIFERON AGREEMENT
+Figures reproduced: fig1_ppd_sensitivity, fig2_ppd_result_by_confirmation_source, fig3_ppd_vs_quantiferon
+Produced by: scripts/s02_ppd.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  Ported from original script 02_ppd_diagnosis.py (same logic).
+  QUESTION
+    How often is the PPD (tuberculin skin test) positive in children with microbiologically confirmed NTM,
+    and how often do PPD and QuantiFERON-TB Gold disagree?
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+  MICROBIOLOGICALLY CONFIRMED NTM
+    "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
+    OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (any repeating instance).
+    PCR text = positive if it names an NTM (mycobacter, MAC, avium, intracellulare, haemophilum, chelonae,
+    abscessus, fortuitum, szulgai, atypical); negative if it starts with "No"/"Negative"; "Not reported" = no
+    result; anything else = unclassified (listed in results/patient_level, never in this file).
+  PPD RESULT
+    ppd: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never counted negative).
+  SENSITIVITY = PPD positive / (PPD positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
+  PPD vs QUANTIFERON (paired testing) = patients with BOTH tests positive or negative.
+    Discordant = PPD+/QFT- or PPD-/QFT+. Exact McNemar test; Cohen's kappa (normal-approximation CI).
+    The abstract's "paired testing" figure uses ALL eligible patients with both tests.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT FLOW
+----------------------------------------------------------------------------------------------------
+                                               Step   n
+                  Patients in export (one row each) 446
+  Excluded: "None of the above" inclusion criterion   4
+                       Patients analyzed (eligible) 442
+  Confirmed NTM (culture criterion OR positive PCR)  91
+                             Culture criterion only  56
+           PCR only (culture criterion not checked)  23
+                                      Culture + PCR  12
+           Confirmed NTM with PPD positive/negative  46
+        Confirmed NTM with PPD not obtained / blank  45
+
+----------------------------------------------------------------------------------------------------
+SENSITIVITY OF PPD AMONG MICROBIOLOGICALLY CONFIRMED NTM (fig1_ppd_sensitivity.png)
+----------------------------------------------------------------------------------------------------
+PPD positive among confirmed NTM with a PPD result: 23/46 (50.0%; exact 95% CI 34.9-65.1)
+
+By how NTM was confirmed:
+       source  n  positive  sensitivity_pct  ci_low  ci_high
+ Culture only 27        14             51.9    31.9     71.3
+     PCR only 13         7             53.8    25.1     80.8
+Culture + PCR  6         2             33.3     4.3     77.7
+
+----------------------------------------------------------------------------------------------------
+EXPLORATORY: 'SPECIFICITY' / PPV / NPV (comparison group is NOT proven NTM-negative)
+----------------------------------------------------------------------------------------------------
+TP=23 FN=23 FP=42 TN=59
+Specificity 59/101 (58.4%; exact 95% CI 48.2-68.1)
+PPV 35.4%
+NPV 72.0%
+CAUTION: comparison group = eligible patients NOT culture/PCR-confirmed. They met other inclusion
+criteria (most probably have NTM), so these values are not true specificity. Do not report as such.
+
+----------------------------------------------------------------------------------------------------
+PPD POSITIVITY AMONG ALL ELIGIBLE NTM PATIENTS (incl. clinically diagnosed; text only)
+----------------------------------------------------------------------------------------------------
+All eligible NTM: PPD positive 65/147 (44.2%; exact 95% CI 36.0-52.6); tested pos/neg 147 of 442
+Lab-confirmed (culture and/or PCR): PPD positive 23/46 (50.0%; exact 95% CI 34.9-65.1); tested pos/neg 46 of 91
+Clinical / other (no culture, no PCR): PPD positive 42/101 (41.6%; exact 95% CI 31.9-51.8); tested pos/neg 101 of 351
+Lab-confirmed vs clinical/other positivity: Fisher exact p=0.374
+
+PPD status (not obtained and blank are NOT counted as negative):
+                                Group  positive  negative  not obtained  blank
+                     All eligible NTM        65        82           147    148
+   Lab-confirmed (culture and/or PCR)        23        23            37      8
+Clinical / other (no culture, no PCR)        42        59           110    140
+
+PCR free-text entries classified: 72 (unclassified: 0). Review them in results/patient_level/ (not uploaded).
+[figure saved: figures/fig1_ppd_sensitivity.png]
+
+PPD result by NTM confirmation source (counts shown in fig2_ppd_result_by_confirmation_source.png):
+Confirmation source  negative  positive
+      Culture + PCR         4         2
+       Culture only        13        14
+           PCR only         6         7
+            Neither        59        42
+[figure saved: figures/fig2_ppd_result_by_confirmation_source.png]
+
+----------------------------------------------------------------------------------------------------
+PPD vs QUANTIFERON GOLD (paired positive/negative results only; fig3_ppd_vs_quantiferon)
+----------------------------------------------------------------------------------------------------
+
+All analyzed patients: paired n=35
+         QFT neg  QFT pos
+PPD neg       12        1
+PPD pos       21        1
+  Discordant (either direction): 22/35 (62.9%; exact 95% CI 44.9-78.5)
+    PPD+/QFT- = 21;  PPD-/QFT+ = 1
+  % agreement 37.1; exact McNemar p=1.1e-05
+  Cohen kappa -0.024 (95% CI -0.285 to 0.237)
+
+Confirmed NTM only: paired n=14
+         QFT neg  QFT pos
+PPD neg        3        0
+PPD pos       10        1
+  Discordant (either direction): 10/14 (71.4%; exact 95% CI 41.9-91.6)
+    PPD+/QFT- = 10;  PPD-/QFT+ = 0
+  % agreement 28.6; exact McNemar p=0.00195
+  Cohen kappa 0.041 (95% CI -0.277 to 0.359)
+[figure saved: figures/fig3_ppd_vs_quantiferon.png]
+
+Small paired counts: interpret kappa and McNemar cautiously.
