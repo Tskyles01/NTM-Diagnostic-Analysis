@@ -168,7 +168,3 @@ scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract c
 tests/                synthetic data generator
 results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
 ```
-
-## Privacy
-
-Only code, aggregate counts, and figures are uploaded. Record IDs, dates, and free text never appear; `.gitignore` blocks all CSV/Excel files. Some results include small cell counts—confirm public posting is consistent with the study's IRB approval and data-sharing terms.
