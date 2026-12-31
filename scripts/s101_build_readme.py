@@ -195,6 +195,45 @@ sp_rows = "\n".join(f"| {r.Species} | {int(r.Patients)} ({r.Percent:.1f}%) | {in
                     f"{int(r['By PCR only'])} | {int(r['By both'])} |" for _, r in sp.iterrows()) if not sp.empty else ""
 non_mac_txt = ", ".join(f"{r.Species} ({int(r.Patients)})" for _, r in non_mac.iterrows()) if len(non_mac) else "none"
 
+# --- 08 imaging
+F8 = "08_imaging"
+k8 = keys(F8)
+tus, tct = table(F8, "us_findings"), table(F8, "ct_findings")
+fo = table(F8, "imaging_features_vs_outcomes")
+pb_k, pb_n = g(k8, "pts_imaged_before_specialist_k"), g(k8, "pts_imaged_before_specialist_n")
+cx_k, cx_n = g(k8, "cxr_nodule_k"), g(k8, "cxr_nodule_n")
+
+
+def top_find(t, n=3):
+    if t.empty:
+        return "NA"
+    return ", ".join(f"{r.Finding.lower()} ({r.Percent:.1f}%)" for _, r in t.head(n).iterrows())
+
+
+sig = fo[fo["Fisher p"] < 0.05] if not fo.empty else fo
+fo_txt = "; ".join(f"{r.Feature.split(' (')[0]} → {r.Outcome.lower()}: {r['With feature: % outcome']:.0f}% vs "
+                   f"{r['Without: % outcome']:.0f}% ({p_(r['Fisher p'])})" for _, r in sig.iterrows()) or "none with p < 0.05"
+
+
+# --- 09 findings vs outcomes
+F9 = "09_imaging_findings_outcomes"
+dur9, cmp9 = table(F9, "findings_vs_duration"), table(F9, "findings_vs_complications")
+
+
+def sig9(df, outcome=None):
+    if df.empty:
+        return "NA"
+    if outcome:
+        s = df[(df.Outcome == outcome) & (df["BH q"] < .05)]
+        txt = [f"{r.Modality} {r.Finding.lower()} ({r['With: %']:.0f}% vs {r['Without: %']:.0f}%; "
+               f"OR {fnum(r.OR)}, q = {ptxt(r['BH q'])})" for _, r in s.iterrows()]
+    else:
+        s = df[df["BH q"] < .05]
+        txt = [f"{r.Modality} {r.Finding.lower()} (median {fnum(r['With: median'])} vs "
+               f"{fnum(r['Without: median'])} months; q = {ptxt(r['BH q'])})" for _, r in s.iterrows()]
+    return "; ".join(txt) or "none"
+
+
 # ----------------------------------------------------------------------------- write README
 L = []
 w = L.append
@@ -240,9 +279,40 @@ This repository reproduces every number and figure in the abstract. **It contain
 | Symptoms before first visit, median (IQR) | {miqr(g(k1, "priorsymp_median"), g(k1, "priorsymp_q1"), g(k1, "priorsymp_q3"), " months")}; n = {g(k1, "priorsymp_n")} |
 | First physician seen | {phys_txt} |
 
-**Imaging:** {g(k1, "imaging_rows")} studies ({im_typed} with modality recorded; {g(k1, "imaging_patients")} patients). {im_txt[:1].upper() + im_txt[1:]}.
+**Imaging:** {g(k1, "imaging_rows")} studies in {g(k1, "imaging_patients")} patients — details in Section 2.
 
-### 2. Which NTM species?
+### 2. Imaging
+*Folder: `{F8}`* — Details, denominators and all comparisons are in `{LINK_ROOT}/{F8}/results.txt`.
+
+**Findings.** Among studies with findings recorded ({g(k8, "us_recorded")} ultrasounds, {g(k8, "ct_recorded")} CTs), the most common ultrasound findings were {top_find(tus)}; on CT, {top_find(tct)}. An unchecked finding means "not reported", not a confirmed absence.
+
+{fig(F8, "fig1_findings_by_modality.png", "Imaging findings by modality", "Findings as % of studies with ≥1 finding recorded (exact 95% CI).")}
+**Use.** {fig(F8, "fig2_imaging_per_patient.png", "Imaging per patient", "Studies per patient and the share of patients imaged with each modality.")}
+Chest radiographs showed pulmonary nodules in {kn(cx_k, cx_n)}.
+
+**Timing.** **{kn(pb_k, pb_n)}** patients with valid dates were imaged before their first ENT/ID visit.
+
+{fig(F8, "fig5_imaging_timing.png", "Imaging timing", "Left: days from first physician visit to first imaging. Right: studies done before vs at/after the first ENT/ID visit.")}
+**Imaging features and outcomes (unadjusted, exploratory).** Associations with p < 0.05: {fo_txt}. Only patients with findings recorded are compared; with 15 tests, some may be chance findings.
+
+{fig(F8, "fig7_features_vs_outcomes.png", "Imaging features vs outcomes", "% with each outcome at last follow-up, feature present vs not reported; Fisher exact p.")}
+#### Every US and CT finding vs disease duration and complications
+*Folder: `{F9}`* — Each of the 7 ultrasound and 7 CT findings was compared between patients with the finding and evaluable patients without it (findings recorded on ≥1 study of that modality). Outcomes require follow-up: disease duration (`time_res`, months from presentation to last known disease; Mann–Whitney), any complication and fistula complication (Fisher exact; unadjusted odds ratio). q = Benjamini–Hochberg false-discovery-rate correction across the 14 findings for each outcome.
+
+- **Longer disease duration (q < 0.05):** {sig9(dur9)}.
+- **More/fewer complications (q < 0.05):** {sig9(cmp9, "Any complication")}.
+- **Fistula (q < 0.05):** {sig9(cmp9, "Fistula complication")}.
+
+All comparisons are unadjusted and exploratory. Disease duration also depends on how long each patient was followed.
+
+{fig(F9, "fig1_findings_vs_duration.png", "Findings vs disease duration", "Median (IQR) months of disease with vs without each finding.")}
+{fig(F9, "fig2_findings_vs_complications.png", "Findings vs complications", "% with any complication with vs without each finding; unadjusted OR and Fisher p.")}
+{fig(F9, "fig3_findings_vs_fistula.png", "Findings vs fistula", "% with a fistula complication with vs without each finding.")}
+**Lesion size.** Largest dimension on the first ultrasound: median {fnum(g(k8, "size_median"))} cm (n = {g(k8, "size_n")}).
+
+{fig(F8, "fig8_lesion_size.png", "Lesion size", "Size distribution, size vs symptom duration, and median size by group (Mann–Whitney p).")}
+
+### 3. Which NTM species?
 *Folder: `{F7}`* — {sp_n} patients had an NTM identified by culture and/or PCR ({sp_named} with a species named). **M. avium complex** accounted for **{kn(int(mac.Patients), sp_n) if mac is not None else "NA"}** (95% CI {ci(int(mac.Patients), sp_n) if mac is not None else "NA"}). Other species: {non_mac_txt}.
 
 | Species | Patients (% of {sp_n}) | Culture only | PCR only | Both |
@@ -252,7 +322,7 @@ This repository reproduces every number and figure in the abstract. **It contain
 {fig(F7, "fig1_ntm_species.png", "NTM species", "Species identified by culture and/or PCR (each patient counted once per species; exact 95% CI). Grey = NTM reported without a species.")}
 Species come from the free-text culture and PCR result fields. AFB stain results alone are not counted as a species identification.
 
-### 3. TB screening tests detect NTM poorly
+### 4. TB screening tests detect NTM poorly
 *Folders: `{F2}`, `{F3}`* — {n_conf} children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
 
 | Test (confirmed NTM) | Positive | 95% CI |
@@ -272,7 +342,7 @@ if links:
     w("Results by confirmation source: " + " · ".join(links))
 
 w(f"""
-### 4. Pathology: granulomas common, AFB often absent
+### 5. Pathology: granulomas common, AFB often absent
 *Folder: `{F4}`* — **{kn(bx_k, n4)}** had a biopsy or excision; {pn} had an analyzable pathology read.
 
 | Finding (n = {pn}) | Result | 95% CI |
@@ -287,14 +357,14 @@ AFB was reported in {pct(lab_afb, lab_n)} of lab-confirmed vs {pct(cl_afb, cl_n)
 {fig(F4, "fig0_cohort_flow.png", "Cohort flow", f"From {N} patients to {pn} with a pathology read.")}
 {fig(F4, "fig1_afb_and_necrotizing.png", "AFB and necrotizing granulomas", "Necrotizing granulomas vs AFB, overall and by subgroup.")}
 {fig(F4, "fig2_afb_by_identification_source.png", "AFB by identification source")}
-### 5. Where the disease is
+### 6. Where the disease is
 *Folder: `{F5}`* — Most common pathology-positive sites: {top(tp, "Level", 4)}. {g(k5, "path_any_positive_level_n")} of {g(k5, "path_cohort_n")} had ≥1 positive level.
 
 {fig(F5, "Fig14a_pathology_infected_levels.png", "Pathology-positive levels")}
 At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common sites were {top(te, "Level")}. Nodes were most often {top(ta, "Finding", 2).lower()}; fistula was present in {find(ta, "Finding", "Fistula")}.
 
 {fig(F5, "Fig14c_first_physical_exam_distribution.png", "First exam levels")}{fig(F5, "14d_first_exam_lymph_appear.png", "First exam appearance")}
-### 6. Delay to specialist care
+### 7. Delay to specialist care
 *Folder: `{F6}`* — Days from first physician visit to first ENT/ID visit; {dly_n} of {N} patients had a valid delay ({N - dly_n if ok(N, dly_n) else "NA"} with missing or contradictory dates were excluded, not imputed).
 
 - Overall delay: median **{miqr(dly_m, dly_q1, dly_q3, " days")}** (patients first seen by ENT = 0).
@@ -352,6 +422,7 @@ w(f"""
 - **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
 - **NTM species:** named in `biop_culture_results` or `biop_pcr_results` text (MAC includes avium, intracellulare, hominissuis, marseillense); entries starting "No"/"Negative" are never assigned a species.
 - **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
+- **Imaging:** one study = one imaging instance; findings use studies with ≥1 finding box checked; studies dated before the first physician visit are excluded from timing.
 - **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
 - **Outcomes:** recorded at last follow-up; require `followup = 1`.
 - Figure axes are capped at the 95th percentile for readability; all statistics use all data.
@@ -375,7 +446,7 @@ py scripts\\s101_build_readme.py            # rebuild this README only
 ```
 run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
-scripts/              common.py, tb_tests.py, s01–s07 analyses, s99 abstract check, s100 combine, s101 README
+scripts/              common.py, tb_tests.py, s01–s09 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator
 results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
 ```

@@ -39,9 +39,55 @@ This repository reproduces every number and figure in the abstract. **It contain
 | Symptoms before first visit, median (IQR) | 0.25 (0–1) months; n = 329 |
 | First physician seen | Pediatrics/Family Medicine 32.1%, ENT 29.2%, Other 18.3%, EM/Urgent Care 12.7%, General surgery 2.5%, OMFS 0.2% |
 
-**Imaging:** 989 studies (983 with modality recorded; 409 patients). Ultrasound (47.1%), CT (30.8%), chest radiograph (15.1%), MRI (7.0%).
+**Imaging:** 989 studies in 409 patients — details in Section 2.
 
-### 2. Which NTM species?
+### 2. Imaging
+*Folder: `08_imaging`* — Details, denominators and all comparisons are in `results/08_imaging/results.txt`.
+
+**Findings.** Among studies with findings recorded (305 ultrasounds, 234 CTs), the most common ultrasound findings were heterogeneously echoic nodes (65.2%), central necrosis (43.3%), parotid/submandibular gland involvement (16.1%); on CT, necrotic foci (47.0%), subcutaneous tissue involvement (41.5%), asymmetric adenopathy (33.8%). An unchecked finding means "not reported", not a confirmed absence.
+
+![Imaging findings by modality](results/08_imaging/figures/fig1_findings_by_modality.png)
+*Findings as % of studies with ≥1 finding recorded (exact 95% CI).*
+
+**Use.** ![Imaging per patient](results/08_imaging/figures/fig2_imaging_per_patient.png)
+*Studies per patient and the share of patients imaged with each modality.*
+
+Chest radiographs showed pulmonary nodules in 9/146 (6.2%).
+
+**Timing.** **154/327 (47.1%)** patients with valid dates were imaged before their first ENT/ID visit.
+
+![Imaging timing](results/08_imaging/figures/fig5_imaging_timing.png)
+*Left: days from first physician visit to first imaging. Right: studies done before vs at/after the first ENT/ID visit.*
+
+**Imaging features and outcomes (unadjusted, exploratory).** Associations with p < 0.05: Necrosis → persistent/recurrent disease: 6% vs 14% (p = 0.040); Skin involvement → any complication: 46% vs 31% (p = 0.019); Skin involvement → fistula complication: 19% vs 8% (p = 0.020); US calcifications → any complication: 71% vs 31% (p = 0.002); US calcifications → fistula complication: 47% vs 9% (p < 0.001). Only patients with findings recorded are compared; with 15 tests, some may be chance findings.
+
+![Imaging features vs outcomes](results/08_imaging/figures/fig7_features_vs_outcomes.png)
+*% with each outcome at last follow-up, feature present vs not reported; Fisher exact p.*
+
+#### Every US and CT finding vs disease duration and complications
+*Folder: `09_imaging_findings_outcomes`* — Each of the 7 ultrasound and 7 CT findings was compared between patients with the finding and evaluable patients without it (findings recorded on ≥1 study of that modality). Outcomes require follow-up: disease duration (`time_res`, months from presentation to last known disease; Mann–Whitney), any complication and fistula complication (Fisher exact; unadjusted odds ratio). q = Benjamini–Hochberg false-discovery-rate correction across the 14 findings for each outcome.
+
+- **Longer disease duration (q < 0.05):** Ultrasound calcifications (median 13 vs 3 months; q = 0.005); CT skin involvement (median 5.5 vs 2.5 months; q = 0.044).
+- **More/fewer complications (q < 0.05):** Ultrasound central necrosis (43% vs 26%; OR 2.17, q = 0.029); Ultrasound parotid/submandibular gland involvement (53% vs 30%; OR 2.62, q = 0.029); Ultrasound calcifications (71% vs 31%; OR 5.43, q = 0.014); CT fat stranding (58% vs 29%; OR 3.39, q = 0.007); CT necrotic foci (27% vs 48%; OR 0.39, q = 0.017); CT skin involvement (53% vs 30%; OR 2.62, q = 0.017); CT subcutaneous tissue involvement (47% vs 29%; OR 2.21, q = 0.029).
+- **Fistula (q < 0.05):** Ultrasound loss of nodal architecture (28% vs 8%; OR 4.17, q = 0.016); Ultrasound extranodal eruption (50% vs 10%; OR 9, q = 0.016); Ultrasound calcifications (47% vs 9%; OR 9.36, q = 0.002).
+
+All comparisons are unadjusted and exploratory. Disease duration also depends on how long each patient was followed.
+
+![Findings vs disease duration](results/09_imaging_findings_outcomes/figures/fig1_findings_vs_duration.png)
+*Median (IQR) months of disease with vs without each finding.*
+
+![Findings vs complications](results/09_imaging_findings_outcomes/figures/fig2_findings_vs_complications.png)
+*% with any complication with vs without each finding; unadjusted OR and Fisher p.*
+
+![Findings vs fistula](results/09_imaging_findings_outcomes/figures/fig3_findings_vs_fistula.png)
+*% with a fistula complication with vs without each finding.*
+
+**Lesion size.** Largest dimension on the first ultrasound: median 2.3 cm (n = 249).
+
+![Lesion size](results/08_imaging/figures/fig8_lesion_size.png)
+*Size distribution, size vs symptom duration, and median size by group (Mann–Whitney p).*
+
+### 3. Which NTM species?
 *Folder: `07_ntm_species`* — 133 patients had an NTM identified by culture and/or PCR (132 with a species named). **M. avium complex** accounted for **119/133 (89.5%)** (95% CI 83.0–94.1). Other species: M. haemophilum (5), M. abscessus / chelonae complex (4), M. fortuitum (1), M. scrofulaceum (1), M. szulgai (1), M. celatum (1).
 
 | Species | Patients (% of 133) | Culture only | PCR only | Both |
@@ -60,7 +106,7 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 Species come from the free-text culture and PCR result fields. AFB stain results alone are not counted as a species identification.
 
-### 3. TB screening tests detect NTM poorly
+### 4. TB screening tests detect NTM poorly
 *Folders: `02_ppd`, `03_quantiferon`* — 91 children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
 
 | Test (confirmed NTM) | Positive | 95% CI |
@@ -80,7 +126,7 @@ Species come from the free-text culture and PCR result fields. AFB stain results
 
 Results by confirmation source: [PPD](results/02_ppd/figures/fig2_ppd_result_by_confirmation_source.png) · [QuantiFERON](results/03_quantiferon/figures/fig2_quantiferon_result_by_confirmation_source.png)
 
-### 4. Pathology: granulomas common, AFB often absent
+### 5. Pathology: granulomas common, AFB often absent
 *Folder: `04_afb_pathology`* — **418/442 (94.6%)** had a biopsy or excision; 279 had an analyzable pathology read.
 
 | Finding (n = 279) | Result | 95% CI |
@@ -100,7 +146,7 @@ AFB was reported in 50.0% of lab-confirmed vs 33.5% of clinically diagnosed case
 
 ![AFB by identification source](results/04_afb_pathology/figures/fig2_afb_by_identification_source.png)
 
-### 5. Where the disease is
+### 6. Where the disease is
 *Folder: `05_lymph_node_distribution`* — Most common pathology-positive sites: Level IIa (49.8%), Level Ib (27.6%), Level IIb (24.4%), Parotid (18.6%). 255 of 279 had ≥1 positive level.
 
 ![Pathology-positive levels](results/05_lymph_node_distribution/figures/Fig14a_pathology_infected_levels.png)
@@ -110,7 +156,7 @@ At the first physical exam (n = 414), the most common sites were Level IIa (36.7
 ![First exam levels](results/05_lymph_node_distribution/figures/Fig14c_first_physical_exam_distribution.png)
 ![First exam appearance](results/05_lymph_node_distribution/figures/14d_first_exam_lymph_appear.png)
 
-### 6. Delay to specialist care
+### 7. Delay to specialist care
 *Folder: `06_delay_to_specialist`* — Days from first physician visit to first ENT/ID visit; 390 of 442 patients had a valid delay (52 with missing or contradictory dates were excluded, not imputed).
 
 - Overall delay: median **9 (0–41.75) days** (patients first seen by ENT = 0).
@@ -161,6 +207,7 @@ Other figures: [16e persistent disease](results/06_delay_to_specialist/figures/F
 - **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
 - **NTM species:** named in `biop_culture_results` or `biop_pcr_results` text (MAC includes avium, intracellulare, hominissuis, marseillense); entries starting "No"/"Negative" are never assigned a species.
 - **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
+- **Imaging:** one study = one imaging instance; findings use studies with ≥1 finding box checked; studies dated before the first physician visit are excluded from timing.
 - **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
 - **Outcomes:** recorded at last follow-up; require `followup = 1`.
 - Figure axes are capped at the 95th percentile for readability; all statistics use all data.
@@ -184,7 +231,7 @@ py scripts\s101_build_readme.py            # rebuild this README only
 ```
 run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
-scripts/              common.py, tb_tests.py, s01–s07 analyses, s99 abstract check, s100 combine, s101 README
+scripts/              common.py, tb_tests.py, s01–s09 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator
 results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
 ```

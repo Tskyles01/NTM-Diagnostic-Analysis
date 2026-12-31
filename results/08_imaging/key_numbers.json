@@ -1,0 +1,13 @@
+{
+ "cxr_nodule_k": 9,
+ "cxr_nodule_n": 146,
+ "pts_imaged_before_specialist_k": 154,
+ "pts_imaged_before_specialist_n": 327,
+ "size_n": 249,
+ "size_median": 2.3,
+ "n_eligible": 442,
+ "imaging_studies": 989,
+ "imaged_patients": 409,
+ "us_recorded": 305,
+ "ct_recorded": 234
+}

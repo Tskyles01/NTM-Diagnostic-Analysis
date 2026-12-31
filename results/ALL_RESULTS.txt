@@ -13,6 +13,8 @@ CONTENTS
   6. 05_lymph_node_distribution   (results/05_lymph_node_distribution/results.txt)
   7. 06_delay_to_specialist   (results/06_delay_to_specialist/results.txt)
   8. 07_ntm_species   (results/07_ntm_species/results.txt)
+  9. 08_imaging   (results/08_imaging/results.txt)
+  10. 09_imaging_findings_outcomes   (results/09_imaging_findings_outcomes/results.txt)
 
 
 ####################################################################################################
@@ -835,3 +837,356 @@ M. abscessus / chelonae complex         4      3.0         0.8          7.5     
 
 Percentages can sum to more than 100% because a patient can have more than one species.
 [figure saved: figures/fig1_ntm_species.png]
+
+
+####################################################################################################
+# 9. 08_IMAGING
+# source: results/08_imaging/results.txt
+####################################################################################################
+
+====================================================================================================
+IMAGING: FINDINGS, USE, TIMING, AND ASSOCIATIONS
+Figures reproduced: fig1_findings_by_modality, fig2_imaging_per_patient, fig3_imaging_by_period, fig4_imaging_by_group, fig5_imaging_timing, fig6_imaging_vs_pathology_exam, fig7_features_vs_outcomes, fig8_lesion_size
+Produced by: scripts/s08_imaging.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  IMAGING: findings, use, timing, and associations with pathology, exam, species, and outcomes.
+  
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
+  IMAGING STUDY = one row of the repeating 'imaging' instrument of an eligible patient.
+    Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Studies without a modality are counted but not classified.
+  
+  PART 1  FINDINGS BY MODALITY (fig1)
+    US: im_us___1-7; CT: im_ct___1-7 (checkboxes). Denominator = studies of that modality with >= 1 box checked
+    ("findings recorded"). An unchecked box = not reported, NOT a confirmed absence. Studies with no box checked
+    are counted separately. Patient-level: patient counted once if any study of that modality shows the finding.
+  PART 2  IMAGING USE (fig2, fig3, fig4)
+    Studies per patient; patients with each modality; CT or MRI AFTER a prior US (by im_dt; same-day = not after);
+    CXR pulmonary-nodule yield (im_cxr_nod 1 / (1 + 0)); use by initial physician (phys), by site
+    (redcap_data_access_group) and by 5-year period of initial presentation (physpresent_dt).
+  PART 3  TIMING (fig5)
+    Days from initial presentation to any physician (physpresent_dt) to first imaging (im_dt).
+    Imaging dated BEFORE physpresent_dt is a date conflict: reported, excluded from timing statistics.
+    First specialist date = same rule as 06_delay_to_specialist: earlier of idpresent_dt and the earliest physical
+    exam with pe_phys = 1 (ENT); phys = 1 (first physician ENT) -> first specialist date = physpresent_dt.
+    A study is "before specialist" if im_dt < first specialist date (same day = at/after specialist).
+    Patients without a valid first specialist date are excluded from this part only.
+  PART 4  IMAGING vs PATHOLOGY, EXAM AND SPECIES (fig6; text tables)
+    Imaging necrosis = US central necrosis (im_us___2) OR CT necrotic foci (im_ct___4) on any study.
+    Imaging skin involvement = im_us___5 OR im_ct___5. Imaging gland involvement = im_us___6 OR im_ct___7.
+    Only patients with findings recorded on >= 1 US/CT study are evaluated (unrecorded != negative).
+    Pathology: necrotizing granulomas = any biop_pathread_*___1 on any intervention; pathology cohort = any
+    pathology box checked (same as 05_lymph_node_distribution). Parotid/SMG positive = necrotizing granulomas
+    or AFB+ at pot or smg.
+    First exam: earliest physical exam (same rule as 05); skin signs = erythematous, fistula or violaceous
+    (lymph_appear___6/7/8); denominator = earliest exams with any lymph_appear response.
+    Species: MAC vs non-MAC using the rules of 07_ntm_species (patients with a named species only).
+    Agreement = 2x2 table, % agreement, Fisher exact p. Exploratory.
+  PART 5  IMAGING FEATURES vs OUTCOMES (fig7)
+    Outcomes at last follow-up, require followup = 1 (same rules as 06): any complication (comp___1-5),
+    fistula complication (comp___2), persistent/recurrent disease (persistent_disease).
+    Features = patient-level any-study features above plus US calcifications (im_us___7) and CT ring
+    enhancement (im_ct___3). Unadjusted, exploratory; Fisher exact p.
+  PART 6  LESION SIZE (fig8)
+    Size = lesion_dim1 (largest dimension, cm; US only by branching logic) from the patient's FIRST US with a
+    size recorded (earliest im_dt, then instance). Values are not altered; sizes > 10 cm are counted and flagged.
+    Size vs months of symptoms before presentation (priorsymp): Spearman. Size vs complete excision (any
+    int_type 4), MAC vs non-MAC, and outcomes: Mann-Whitney. Exploratory.
+  NOT ANALYSED: radiologist free text (im_radread) - would need a validated text classifier.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+PART 1. FINDINGS BY MODALITY (fig1_findings_by_modality)
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442; imaging studies: 989; patients with >= 1 study: 409; studies with no modality: 6
+
+ULTRASOUND: 463 studies; findings recorded on 305; no finding box checked on 158
+                                Finding  Studies  Denominator  Percent  95% CI low  95% CI high  Patients (any study)
+           Heterogeneously echoic nodes      199          305     65.2        59.6         70.6                   135
+                       Central necrosis      132          305     43.3        37.6         49.0                   101
+Parotid/submandibular gland involvement       49          305     16.1        12.1         20.7                    37
+             Loss of nodal architecture       44          305     14.4        10.7         18.9                    37
+                Skin/dermis involvement       38          305     12.5         9.0         16.7                    36
+                         Calcifications       27          305      8.9         5.9         12.6                    18
+                    Extranodal eruption       13          305      4.3         2.3          7.2                    11
+
+CT: 303 studies; findings recorded on 234; no finding box checked on 69
+                                Finding  Studies  Denominator  Percent  95% CI low  95% CI high  Patients (any study)
+                          Necrotic foci      110          234     47.0        40.5         53.6                   105
+        Subcutaneous tissue involvement       97          234     41.5        35.1         48.1                    85
+                  Asymmetric adenopathy       79          234     33.8        27.7         40.2                    70
+           Low-density ring enhancement       65          234     27.8        22.1         34.0                    58
+Parotid/submandibular gland involvement       64          234     27.4        21.7         33.5                    58
+                       Skin involvement       62          234     26.5        21.0         32.6                    62
+                          Fat stranding       50          234     21.4        16.3         27.2                    49
+
+MRI: 69 studies in 54 patients (no structured MRI findings in REDCap).
+[figure saved: figures/fig1_findings_by_modality.png]
+
+----------------------------------------------------------------------------------------------------
+PART 2. IMAGING USE (fig2, fig3, fig4)
+----------------------------------------------------------------------------------------------------
+Studies per eligible patient: median 2 (IQR 1-3); range 0-18; n=442
+Studies per imaged patient:   median 2 (IQR 1-3); range 1-18; n=409
+Patients with no imaging: 33/442 (7.5%; exact 95% CI 5.2-10.3)
+        Modality  Studies  Patients  % of eligible  % of imaged
+      Ultrasound      463       281           63.6         68.7
+              CT      303       259           58.6         63.3
+             MRI       69        54           12.2         13.2
+Chest radiograph      148       119           26.9         29.1
+Imaged patients by number of different modalities: {1: 165, 2: 175, 3: 58, 4: 6}
+Patients with a dated US who later had CT: 136/279 (48.7%; exact 95% CI 42.7-54.8)
+Patients with a dated US who later had MRI: 29/279 (10.4%; exact 95% CI 7.1-14.6)
+
+Chest radiograph pulmonary nodules: 9/146 (6.2%; exact 95% CI 2.9-11.4) studies with a recorded answer (119 patients had a CXR)
+[figure saved: figures/fig2_imaging_per_patient.png]
+
+Imaging use by period of initial presentation (fig3):
+    Group  Patients  Median studies  % Ultrasound  % CT  % MRI  % Chest radiograph
+1995-1999         1             9.0           0.0 100.0    0.0               100.0
+2000-2004        41             2.0          41.5  43.9    2.4                43.9
+2005-2009        50             2.0          64.0  68.0    2.0                48.0
+2010-2014        75             2.0          68.0  64.0   14.7                37.3
+2015-2019       148             2.0          72.3  57.4   18.9                16.9
+2020-2024       113             2.0          61.1  60.2   11.5                16.8
+2025-2029         2             1.5          50.0  50.0    0.0                50.0
+[figure saved: figures/fig3_imaging_by_period.png]
+
+Imaging use by initial physician (fig4, left):
+                     Group  Patients  Median studies  % Ultrasound  % CT  % MRI  % Chest radiograph
+Pediatrics/Family Medicine       142             2.0          78.9  63.4   10.6                41.5
+                       ENT       129             1.0          44.2  46.5   22.5                10.1
+                     Other        81             2.0          65.4  70.4    7.4                24.7
+            EM/Urgent Care        56             2.0          80.4  53.6    1.8                35.7
+           General surgery        11             2.0          54.5  72.7    9.1                 9.1
+                      OMFS         1            10.0         100.0 100.0  100.0                 0.0
+
+Imaging use by site (fig4, right):
+             Group  Patients  Median studies  % Ultrasound  % CT  % MRI  % Chest radiograph
+       mayo_clinic       144             2.0          66.0  74.3    4.9                30.6
+childrens_minnesot       117             1.0          46.2  59.8    7.7                 1.7
+the_hospital_for_s       110             2.0          78.2  47.3    2.7                54.5
+lurie_childrens_ho        33             2.0          60.6  30.3   90.9                 0.0
+ phoenix_childrens        28             2.0          57.1  64.3   14.3                17.9
+antwerp_university        10             2.0         100.0  20.0   10.0                80.0
+[figure saved: figures/fig4_imaging_by_group.png]
+
+----------------------------------------------------------------------------------------------------
+PART 3. TIMING OF IMAGING (fig5_imaging_timing)
+----------------------------------------------------------------------------------------------------
+Dated studies with a known initial presentation date: 967; dated BEFORE initial presentation (date conflict, excluded): 104 studies / 85 patients
+Days from initial presentation to first imaging: median 10 (IQR 0-33.5); range 0-32870; n=355
+  First imaging > 2 years after initial presentation (possible date errors, kept): 3 patients - check in results/patient_level
+First imaging on the day of initial presentation: 90/355 (25.4%; exact 95% CI 20.9-30.2)
+Modality of first imaging study: {'Ultrasound': 192, 'CT': 87, 'Chest radiograph': 49, 'MRI': 27}
+
+Studies with a valid first-specialist date: 810 in 327 patients
+Studies done BEFORE the first ENT/ID visit: 262/810 (32.3%; exact 95% CI 29.1-35.7)
+Patients with >= 1 study before the first ENT/ID visit: 154/327 (47.1%; exact 95% CI 41.6-52.7)
+        Modality  Before ENT/ID  At/after ENT/ID  % before  Patients with this modality before ENT/ID
+      Ultrasound            167              198      45.8                                        124
+              CT             46              205      18.3                                         40
+             MRI              4               58       6.5                                          3
+Chest radiograph             45               87      34.1                                         40
+Studies before the first ENT/ID visit, per patient (patients with valid dates): median 0 (IQR 0-1); range 0-9; n=327
+[figure saved: figures/fig5_imaging_timing.png]
+
+----------------------------------------------------------------------------------------------------
+PART 4. IMAGING vs PATHOLOGY, FIRST EXAM AND SPECIES (fig6_imaging_vs_pathology_exam)
+----------------------------------------------------------------------------------------------------
+                                   Imaging feature                                          Compared with   n  Both +  Imaging + only  Imaging - / other +  Both -  % of other+ with imaging+  % agreement  Fisher p
+Necrosis (US central necrosis or CT necrotic foci)                    Necrotizing granulomas on pathology 221     120              11                   79      11                     60.302       59.276     0.369
+                      Gland involvement (US or CT)                         Parotid/SMG pathology positive 221      27              39                   28     127                     49.091       69.683     0.001
+                       Skin involvement (US or CT) Skin signs at first exam (erythema/fistula/violaceous) 297      38              48                   68     143                     35.849       60.943     0.062
+Necrosis (US central necrosis or CT necrotic foci)                           MAC (vs other named species) 114      62               7                   39       6                     61.386       59.649     0.764
+                       Skin involvement (US or CT)                           MAC (vs other named species) 114      30               6                   71       7                     29.703       32.456     0.341
+'Imaging -' = finding not reported on a study with findings recorded; small species groups: interpret cautiously.
+[figure saved: figures/fig6_imaging_vs_pathology_exam.png]
+
+----------------------------------------------------------------------------------------------------
+PART 5. IMAGING FEATURES vs OUTCOMES (fig7_features_vs_outcomes; unadjusted, exploratory)
+----------------------------------------------------------------------------------------------------
+                                           Feature                      Outcome   n  With feature: n  With feature: % outcome  Without: n  Without: % outcome  Fisher p
+Necrosis (US central necrosis or CT necrotic foci)             Any complication 273              156                   35.897         117              35.043     0.899
+Necrosis (US central necrosis or CT necrotic foci)         Fistula complication 273              156                   12.821         117               9.402     0.443
+Necrosis (US central necrosis or CT necrotic foci) Persistent/recurrent disease 245              143                    5.594         102              13.725     0.040
+                       Skin involvement (US or CT)             Any complication 273               80                   46.250         193              31.088     0.019
+                       Skin involvement (US or CT)         Fistula complication 273               80                   18.750         193               8.290     0.020
+                       Skin involvement (US or CT) Persistent/recurrent disease 245               71                    8.451         174               9.195     1.000
+                      Gland involvement (US or CT)             Any complication 273               75                   44.000         198              32.323     0.089
+                      Gland involvement (US or CT)         Fistula complication 273               75                   12.000         198              11.111     0.833
+                      Gland involvement (US or CT) Persistent/recurrent disease 245               70                   10.000         175               8.571     0.805
+                                 US calcifications             Any complication 190               17                   70.588         173              30.636     0.002
+                                 US calcifications         Fistula complication 190               17                   47.059         173               8.671     0.000
+                                 US calcifications Persistent/recurrent disease 172               17                    5.882         155               9.032     1.000
+                               CT ring enhancement             Any complication 178               53                   41.509         125              35.200     0.498
+                               CT ring enhancement         Fistula complication 178               53                   18.868         125               8.800     0.075
+                               CT ring enhancement Persistent/recurrent disease 163               53                    7.547         110               6.364     0.749
+[figure saved: figures/fig7_features_vs_outcomes.png]
+
+----------------------------------------------------------------------------------------------------
+PART 6. LESION SIZE ON FIRST ULTRASOUND (fig8_lesion_size)
+----------------------------------------------------------------------------------------------------
+Patients with a US size recorded: 249; largest dimension (cm): median 2.3 (IQR 2-2.9); range 0.18-12; n=249
+Sizes > 10 cm (kept, please verify): 1; sizes = 0: 0
+Size vs months of symptoms before presentation: Spearman rho=-0.082, p=0.230, n=215
+                  Comparison Group A  A: n  A: median cm             Group B  B: n  B: median cm  Mann-Whitney p
+     Complete excision (any)     Yes   187          2.30                  No    62         2.400           0.560
+                     Species     MAC    87          2.30 Other named species    10         2.076           0.052
+            Any complication     Yes    81          2.20                  No   150         2.355           0.575
+        Fistula complication     Yes    28          2.10                  No   203         2.310           0.367
+Persistent/recurrent disease     Yes    18          2.25                  No   194         2.300           0.362
+[figure saved: figures/fig8_lesion_size.png]
+
+All associations are unadjusted and exploratory. Radiologist free text (im_radread) was not analysed.
+
+
+####################################################################################################
+# 10. 09_IMAGING_FINDINGS_OUTCOMES
+# source: results/09_imaging_findings_outcomes/results.txt
+####################################################################################################
+
+====================================================================================================
+EVERY US AND CT FINDING VS DISEASE DURATION AND COMPLICATIONS
+Figures reproduced: fig1_findings_vs_duration, fig2_findings_vs_complications, fig3_findings_vs_fistula
+Produced by: scripts/s09_imaging_findings_outcomes.py
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+====================================================================================================
+
+HOW TO READ THIS FILE
+  Every number shown in the figures in the 'figures' folder next to this file is printed below.
+  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+
+DEFINITIONS USED
+  EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION AND COMPLICATIONS
+  
+  PATIENTS
+    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
+  FINDINGS (patient level)
+    US findings im_us___1-7 (im_type 1); CT findings im_ct___1-7 (im_type 2).
+    A patient HAS a finding if ANY study of that modality shows it.
+    A patient is EVALUABLE for a modality only if >= 1 study of that modality has >= 1 finding box checked
+    ("findings recorded"). Patients whose studies have no boxes checked are excluded, because an unchecked box
+    means "not reported", not a confirmed absence. Comparison group = evaluable patients without the finding.
+  OUTCOMES (same definitions as 06_delay_to_specialist; all require followup = 1)
+    Disease duration = time_res: months from presentation to last known disease identification (as entered).
+    Any complication = any comp___1-5 checked (missing if all comp boxes blank).
+    Fistula complication = comp___2 (secondary).
+  TESTS (unadjusted, exploratory)
+    Duration: median (IQR) with vs without the finding; Mann-Whitney U test.
+    Complications: % with vs without; Fisher exact test; unadjusted odds ratio with Haldane-corrected 95% CI
+    (0.5 added to every cell only when a cell is 0).
+    Multiple testing: Benjamini-Hochberg false-discovery-rate q-values across all 14 findings within each outcome.
+    q < 0.05 = unlikely to be a chance finding after accounting for the number of tests.
+  FIGURES
+    fig1_findings_vs_duration: median duration (IQR) with vs without each finding (US left, CT right).
+    fig2_findings_vs_complications: % with any complication with vs without each finding (US left, CT right).
+    fig3_findings_vs_fistula: same for fistula complication.
+
+====================================================================================================
+RESULTS
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+COHORT
+----------------------------------------------------------------------------------------------------
+Eligible patients: 442; with follow-up (followup = 1): 375
+Disease duration available: 293; complication status available: 375
+Disease duration, all patients with follow-up: median 3 (IQR 1.9-7); range 0.17-111; n=293 months
+
+Ultrasound: 463 studies, 305 with findings recorded; evaluable patients: 204
+
+CT: 303 studies, 234 with findings recorded; evaluable patients: 204
+
+----------------------------------------------------------------------------------------------------
+DISEASE DURATION (months) WITH vs WITHOUT EACH FINDING (fig1)
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding  With: n With: median (IQR)  Without: n Without: median (IQR)      p     q
+Ultrasound            Heterogeneously echoic nodes      107       3.5 (2-9.25)          54      2.88 (1.92-6.65)  0.213 0.711
+Ultrasound                        Central necrosis       86         3 (2-6.65)          75         3.25 (1.95-9)  0.972 0.972
+Ultrasound              Loss of nodal architecture       35         3 (2-6.38)         126         3.17 (2-7.75)  0.910 0.972
+Ultrasound                     Extranodal eruption        9         4.5 (2-13)         152               3 (2-7)  0.489 0.972
+Ultrasound                 Skin/dermis involvement       22   4.25 (2.12-8.75)         139            3 (1.77-7)  0.254 0.711
+Ultrasound Parotid/submandibular gland involvement       32      3 (1.86-9.07)         129               3 (2-7)  0.951 0.972
+Ultrasound                          Calcifications       17        13 (5.5-18)         144         3 (1.79-6.71) <0.001 0.005
+        CT                           Fat stranding       43       3 (1.69-7.5)         110            3 (1.78-7)  0.884 0.972
+        CT                   Asymmetric adenopathy       58   2.38 (1.83-6.64)          95      3.25 (1.69-7.25)  0.568 0.972
+        CT            Low-density ring enhancement       49      2.27 (1.75-6)         104       3.37 (1.77-8.7)  0.193 0.711
+        CT                           Necrotic foci       79       3 (1.89-6.5)          74      3.38 (1.75-7.88)  0.819 0.972
+        CT                        Skin involvement       50     5.5 (2.33-9.1)         103        2.5 (1.5-5.75)  0.006 0.044
+        CT         Subcutaneous tissue involvement       67     3.4 (1.62-9.8)          86         3 (1.78-6.27)  0.441 0.972
+        CT Parotid/submandibular gland involvement       45        3 (1.5-9.6)         108         3 (1.87-6.81)  0.898 0.972
+
+----------------------------------------------------------------------------------------------------
+ANY COMPLICATION WITH vs WITHOUT EACH FINDING (fig2)
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding           With        Without       OR (95% CI)      p     q
+Ultrasound            Heterogeneously echoic nodes 47/128 (36.7%)  18/62 (29.0%)  1.42 (0.74-2.73)  0.331 0.463
+Ultrasound                        Central necrosis  40/93 (43.0%)  25/97 (25.8%)  2.17 (1.18-4.01)  0.015 0.029
+Ultrasound              Loss of nodal architecture  18/36 (50.0%) 47/154 (30.5%)  2.28 (1.09-4.76)  0.032 0.052
+Ultrasound                     Extranodal eruption   7/10 (70.0%) 58/180 (32.2%) 4.91 (1.22-19.67)  0.033 0.052
+Ultrasound                 Skin/dermis involvement  10/32 (31.2%) 55/158 (34.8%)  0.85 (0.38-1.93)  0.839 0.903
+Ultrasound Parotid/submandibular gland involvement  19/36 (52.8%) 46/154 (29.9%)   2.62 (1.25-5.5)  0.011 0.029
+Ultrasound                          Calcifications  12/17 (70.6%) 53/173 (30.6%)  5.43 (1.82-16.2)  0.002 0.014
+        CT                           Fat stranding  28/48 (58.3%) 38/130 (29.2%)   3.39 (1.7-6.74) <0.001 0.007
+        CT                   Asymmetric adenopathy  24/62 (38.7%) 42/116 (36.2%)   1.11 (0.59-2.1)  0.747 0.872
+        CT            Low-density ring enhancement  22/53 (41.5%) 44/125 (35.2%)  1.31 (0.68-2.52)  0.498 0.634
+        CT                           Necrotic foci  25/93 (26.9%)  41/85 (48.2%)  0.39 (0.21-0.74)  0.005 0.017
+        CT                        Skin involvement  30/57 (52.6%) 36/121 (29.8%)  2.62 (1.37-5.02)  0.005 0.017
+        CT         Subcutaneous tissue involvement  37/78 (47.4%) 29/100 (29.0%)  2.21 (1.19-4.11)  0.013 0.029
+        CT Parotid/submandibular gland involvement  19/51 (37.3%) 47/127 (37.0%)  1.01 (0.52-1.98)  1.000 1.000
+
+----------------------------------------------------------------------------------------------------
+FISTULA COMPLICATION WITH vs WITHOUT EACH FINDING (fig3)
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding           With        Without       OR (95% CI)      p     q
+Ultrasound            Heterogeneously echoic nodes 16/128 (12.5%)   7/62 (11.3%)  1.12 (0.44-2.89)  1.000 1.000
+Ultrasound                        Central necrosis  14/93 (15.1%)    9/97 (9.3%)  1.73 (0.71-4.22)  0.269 0.418
+Ultrasound              Loss of nodal architecture  10/36 (27.8%)  13/154 (8.4%) 4.17 (1.66-10.51)  0.003 0.016
+Ultrasound                     Extranodal eruption   5/10 (50.0%) 18/180 (10.0%)    9 (2.38-34.09)  0.003 0.016
+Ultrasound                 Skin/dermis involvement   7/32 (21.9%) 16/158 (10.1%)  2.48 (0.93-6.65)  0.076 0.213
+Ultrasound Parotid/submandibular gland involvement   6/36 (16.7%) 17/154 (11.0%)  1.61 (0.59-4.43)  0.394 0.502
+Ultrasound                          Calcifications   8/17 (47.1%)  15/173 (8.7%) 9.36 (3.15-27.84) <0.001 0.002
+        CT                           Fat stranding   9/48 (18.8%)  12/130 (9.2%)  2.27 (0.89-5.79)  0.114 0.227
+        CT                   Asymmetric adenopathy    5/62 (8.1%) 16/116 (13.8%)  0.55 (0.19-1.58)  0.333 0.466
+        CT            Low-density ring enhancement  10/53 (18.9%)  11/125 (8.8%)  2.41 (0.96-6.08)  0.075 0.213
+        CT                           Necrotic foci    7/93 (7.5%)  14/85 (16.5%)  0.41 (0.16-1.08)  0.102 0.227
+        CT                        Skin involvement  10/57 (17.5%)  11/121 (9.1%)  2.13 (0.85-5.35)  0.134 0.235
+        CT         Subcutaneous tissue involvement  11/78 (14.1%) 10/100 (10.0%)  1.48 (0.59-3.68)  0.484 0.522
+        CT Parotid/submandibular gland involvement    4/51 (7.8%) 17/127 (13.4%)  0.55 (0.18-1.72)  0.441 0.515
+
+----------------------------------------------------------------------------------------------------
+SUMMARY: FINDINGS WITH p < 0.05 (q = Benjamini-Hochberg across the 14 findings)
+----------------------------------------------------------------------------------------------------
+Duration - Ultrasound Calcifications: median 13 vs 3 months; p<0.001, q 0.005
+Duration - CT Skin involvement: median 5.5 vs 2.5 months; p=0.006, q 0.044
+Any complication - Ultrasound Central necrosis: 43.0% vs 25.8%; OR 2.17 (1.18-4.01); p=0.015, q 0.029
+Any complication - Ultrasound Loss of nodal architecture: 50.0% vs 30.5%; OR 2.28 (1.09-4.76); p=0.032, q 0.052
+Any complication - Ultrasound Extranodal eruption: 70.0% vs 32.2%; OR 4.91 (1.22-19.67); p=0.033, q 0.052
+Any complication - Ultrasound Parotid/submandibular gland involvement: 52.8% vs 29.9%; OR 2.62 (1.25-5.5); p=0.011, q 0.029
+Any complication - Ultrasound Calcifications: 70.6% vs 30.6%; OR 5.43 (1.82-16.2); p=0.002, q 0.014
+Any complication - CT Fat stranding: 58.3% vs 29.2%; OR 3.39 (1.7-6.74); p<0.001, q 0.007
+Any complication - CT Necrotic foci: 26.9% vs 48.2%; OR 0.39 (0.21-0.74); p=0.005, q 0.017
+Any complication - CT Skin involvement: 52.6% vs 29.8%; OR 2.62 (1.37-5.02); p=0.005, q 0.017
+Any complication - CT Subcutaneous tissue involvement: 47.4% vs 29.0%; OR 2.21 (1.19-4.11); p=0.013, q 0.029
+Fistula complication - Ultrasound Loss of nodal architecture: 27.8% vs 8.4%; OR 4.17 (1.66-10.51); p=0.003, q 0.016
+Fistula complication - Ultrasound Extranodal eruption: 50.0% vs 10.0%; OR 9 (2.38-34.09); p=0.003, q 0.016
+Fistula complication - Ultrasound Calcifications: 47.1% vs 8.7%; OR 9.36 (3.15-27.84); p<0.001, q 0.002
+
+All comparisons are unadjusted and exploratory. A finding 'absent' means not reported on any study with
+findings recorded. Duration reflects time to last known disease, which also depends on follow-up length.
+[figure saved: figures/fig1_findings_vs_duration.png]
+[figure saved: figures/fig2_findings_vs_complications.png]
+[figure saved: figures/fig3_findings_vs_fistula.png]
