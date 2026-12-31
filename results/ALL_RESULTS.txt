@@ -1058,8 +1058,8 @@ All associations are unadjusted and exploratory. Radiologist free text (im_radre
 ####################################################################################################
 
 ====================================================================================================
-EVERY US AND CT FINDING VS DISEASE DURATION AND COMPLICATIONS
-Figures reproduced: fig1_findings_vs_duration, fig2_findings_vs_complications, fig3_findings_vs_fistula
+EVERY US AND CT FINDING VS DISEASE DURATION, COMPLICATIONS AND TREATMENT SUCCESS
+Figures reproduced: fig1_findings_vs_duration, fig2_findings_vs_complications, fig3_findings_vs_fistula, fig4-fig7 findings vs treatment success
 Produced by: scripts/s09_imaging_findings_outcomes.py
 Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
@@ -1070,7 +1070,7 @@ HOW TO READ THIS FILE
   p-values are unadjusted and exploratory. No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION AND COMPLICATIONS
+  EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION, COMPLICATIONS AND TREATMENT SUCCESS
   
   PATIENTS
     Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
@@ -1084,6 +1084,20 @@ DEFINITIONS USED
     Disease duration = time_res: months from presentation to last known disease identification (as entered).
     Any complication = any comp___1-5 checked (missing if all comp boxes blank).
     Fistula complication = comp___2 (secondary).
+  TREATMENT SUCCESS (txfail on each intervention instance: 0 = success, 1 = failure; blank = unknown, excluded)
+    Intervention groups (int_type / int_inexc_type):
+      All interventions combined = every intervention instance of any type (observation, antibiotics, procedures).
+      Complete excision = int_type 4.
+      NTM-directed antibiotics = int_type 2 whose regimen (int_abx_regimen) names >= 1 NTM-active drug:
+        clarithromycin, azithromycin, rifampin/rifampicin, rifabutin, ethambutol, amikacin, clofazimine,
+        moxifloxacin. Courses with only other antibiotics (e.g. cephalexin, amoxicillin, clindamycin) or no
+        regimen text are excluded from this group. Isoniazid (anti-TB) is not counted as NTM-directed.
+      I&D or curettage = int_type 3 with int_inexc_type 1 (I&D) or 2 (incision and curettage); each is also
+        reported separately in the text tables.
+    Patient-level success for a group = every instance of that group with a known txfail has txfail = 0;
+    failure = any instance of that group failed. Patients with no instance of that group (or all blank) are
+    excluded from that comparison. Does not require followup = 1 (txfail is recorded per intervention).
+    Reported as % SUCCESS with vs without each finding; OR > 1 = finding associated with higher success.
   TESTS (unadjusted, exploratory)
     Duration: median (IQR) with vs without the finding; Mann-Whitney U test.
     Complications: % with vs without; Fisher exact test; unadjusted odds ratio with Haldane-corrected 95% CI
@@ -1094,6 +1108,8 @@ DEFINITIONS USED
     fig1_findings_vs_duration: median duration (IQR) with vs without each finding (US left, CT right).
     fig2_findings_vs_complications: % with any complication with vs without each finding (US left, CT right).
     fig3_findings_vs_fistula: same for fistula complication.
+    fig4-fig7: % treatment success with vs without each finding for all interventions combined (fig4),
+    complete excision (fig5), NTM-directed antibiotics (fig6), and I&D or curettage (fig7).
 
 ====================================================================================================
 RESULTS
@@ -1105,6 +1121,17 @@ COHORT
 Eligible patients: 442; with follow-up (followup = 1): 375
 Disease duration available: 293; complication status available: 375
 Disease duration, all patients with follow-up: median 3 (IQR 1.9-7); range 0.17-111; n=293 months
+
+Antibiotic courses (int_type 2): 590; NTM-directed by regimen text: 253; other/no regimen text (excluded from the NTM-antibiotic group): 337
+
+Treatment success by intervention group (all eligible patients, before imaging restrictions):
+                   Group  Instances (known txfail)  Instances successful  Instance success %  Patients  Patients all successful  Patient success %  Instances blank txfail
+       all interventions                      1055                   403                38.2       330                       66               20.0                     127
+       complete excision                       267                   225                84.3       244                      212               86.9                     104
+NTM-directed antibiotics                       249                    82                32.9       184                       47               25.5                       4
+        I&D or curettage                        80                    21                26.2        74                       21               28.4                       3
+                I&D only                        58                    11                19.0        54                       11               20.4                       2
+          curettage only                        22                    10                45.5        22                       10               45.5                       1
 
 Ultrasound: 463 studies, 305 with findings recorded; evaluable patients: 204
 
@@ -1168,6 +1195,120 @@ Ultrasound                          Calcifications   8/17 (47.1%)  15/173 (8.7%)
         CT Parotid/submandibular gland involvement    4/51 (7.8%) 17/127 (13.4%)  0.55 (0.18-1.72)  0.441 0.515
 
 ----------------------------------------------------------------------------------------------------
+SUCCESS: ALL INTERVENTIONS (% successful) WITH vs WITHOUT EACH FINDING (fig4); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding           With        Without      OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 20/115 (17.4%)   9/60 (15.0%) 1.19 (0.51-2.81) 0.831 0.970
+Ultrasound                        Central necrosis  13/92 (14.1%)  16/83 (19.3%) 0.69 (0.31-1.54) 0.418 0.906
+Ultrasound              Loss of nodal architecture   5/37 (13.5%) 24/138 (17.4%)  0.74 (0.26-2.1) 0.804 0.970
+Ultrasound                     Extranodal eruption    1/11 (9.1%) 28/164 (17.1%) 0.49 (0.06-3.95) 0.694 0.970
+Ultrasound                 Skin/dermis involvement   5/27 (18.5%) 24/148 (16.2%)  1.17 (0.4-3.41) 0.780 0.970
+Ultrasound Parotid/submandibular gland involvement   5/34 (14.7%) 24/141 (17.0%)  0.84 (0.3-2.39) 1.000 1.000
+Ultrasound                          Calcifications   3/18 (16.7%) 26/157 (16.6%) 1.01 (0.27-3.73) 1.000 1.000
+        CT                           Fat stranding   5/48 (10.4%) 30/127 (23.6%) 0.38 (0.14-1.03) 0.058 0.406
+        CT                   Asymmetric adenopathy  10/65 (15.4%) 25/110 (22.7%) 0.62 (0.28-1.39) 0.328 0.906
+        CT            Low-density ring enhancement   6/56 (10.7%) 29/119 (24.4%) 0.37 (0.14-0.96) 0.043 0.406
+        CT                           Necrotic foci  15/86 (17.4%)  20/89 (22.5%) 0.73 (0.35-1.54) 0.453 0.906
+        CT                        Skin involvement   7/57 (12.3%) 28/118 (23.7%)  0.45 (0.18-1.1) 0.106 0.494
+        CT         Subcutaneous tissue involvement  14/80 (17.5%)  21/95 (22.1%) 0.75 (0.35-1.59) 0.570 0.970
+        CT Parotid/submandibular gland involvement   7/54 (13.0%) 28/121 (23.1%)  0.49 (0.2-1.22) 0.153 0.535
+
+----------------------------------------------------------------------------------------------------
+SUCCESS: COMPLETE EXCISION (% successful) WITH vs WITHOUT EACH FINDING (fig5); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding          With        Without       OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 64/78 (82.1%)  39/44 (88.6%)   0.59 (0.2-1.75) 0.439 1.000
+Ultrasound                        Central necrosis 50/64 (78.1%)  53/58 (91.4%)     0.34 (0.11-1) 0.049 0.557
+Ultrasound              Loss of nodal architecture 23/27 (85.2%)  80/95 (84.2%)  1.08 (0.33-3.57) 1.000 1.000
+Ultrasound                     Extranodal eruption  8/8 (100.0%) 95/114 (83.3%) 3.47 (0.19-62.68) 0.355 0.994
+Ultrasound                 Skin/dermis involvement 16/18 (88.9%) 87/104 (83.7%)  1.56 (0.33-7.43) 0.736 1.000
+Ultrasound Parotid/submandibular gland involvement 23/24 (95.8%)  80/98 (81.6%) 5.17 (0.66-40.86) 0.118 0.557
+Ultrasound                          Calcifications  9/13 (69.2%) 94/109 (86.2%)   0.36 (0.1-1.31) 0.119 0.557
+        CT                           Fat stranding 30/36 (83.3%)  80/96 (83.3%)      1 (0.36-2.8) 1.000 1.000
+        CT                   Asymmetric adenopathy 38/46 (82.6%)  72/86 (83.7%)   0.92 (0.36-2.4) 1.000 1.000
+        CT            Low-density ring enhancement 35/41 (85.4%)  75/91 (82.4%)  1.24 (0.45-3.45) 0.803 1.000
+        CT                           Necrotic foci 50/64 (78.1%)  60/68 (88.2%)  0.48 (0.18-1.23) 0.161 0.564
+        CT                        Skin involvement 37/44 (84.1%)  73/88 (83.0%)   1.09 (0.41-2.9) 1.000 1.000
+        CT         Subcutaneous tissue involvement 54/64 (84.4%)  56/68 (82.4%)   1.16 (0.46-2.9) 0.818 1.000
+        CT Parotid/submandibular gland involvement 30/35 (85.7%)  80/97 (82.5%)  1.27 (0.43-3.76) 0.794 1.000
+
+----------------------------------------------------------------------------------------------------
+SUCCESS: NTM-DIRECTED ANTIBIOTICS (% successful) WITH vs WITHOUT EACH FINDING (fig6); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding          With       Without      OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 13/59 (22.0%)  5/32 (15.6%) 1.53 (0.49-4.75) 0.586 0.820
+Ultrasound                        Central necrosis  8/49 (16.3%) 10/42 (23.8%) 0.62 (0.22-1.76) 0.434 0.709
+Ultrasound              Loss of nodal architecture  8/23 (34.8%) 10/68 (14.7%) 3.09 (1.04-9.19) 0.065 0.400
+Ultrasound                     Extranodal eruption   1/7 (14.3%) 17/84 (20.2%) 0.66 (0.07-5.83) 1.000 1.000
+Ultrasound                 Skin/dermis involvement  2/16 (12.5%) 16/75 (21.3%) 0.53 (0.11-2.56) 0.730 0.929
+Ultrasound Parotid/submandibular gland involvement  6/17 (35.3%) 12/74 (16.2%) 2.82 (0.87-9.09) 0.094 0.400
+Ultrasound                          Calcifications   0/12 (0.0%) 18/79 (22.8%) 0.13 (0.01-2.35) 0.114 0.400
+        CT                           Fat stranding 10/33 (30.3%) 17/60 (28.3%)  1.1 (0.43-2.79) 1.000 1.000
+        CT                   Asymmetric adenopathy 10/28 (35.7%) 17/65 (26.2%) 1.57 (0.61-4.06) 0.456 0.709
+        CT            Low-density ring enhancement  8/35 (22.9%) 19/58 (32.8%) 0.61 (0.23-1.59) 0.353 0.709
+        CT                           Necrotic foci 10/42 (23.8%) 17/51 (33.3%) 0.62 (0.25-1.57) 0.364 0.709
+        CT                        Skin involvement 11/38 (28.9%) 16/55 (29.1%)  0.99 (0.4-2.47) 1.000 1.000
+        CT         Subcutaneous tissue involvement  9/44 (20.5%) 18/49 (36.7%) 0.44 (0.17-1.13) 0.110 0.400
+        CT Parotid/submandibular gland involvement 12/32 (37.5%) 15/61 (24.6%) 1.84 (0.73-4.63) 0.232 0.650
+
+----------------------------------------------------------------------------------------------------
+SUCCESS: I&D OR CURETTAGE (% successful) WITH vs WITHOUT EACH FINDING (fig7); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding          With       Without      OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 12/37 (32.4%)  4/15 (26.7%) 1.32 (0.35-5.02) 0.752 0.810
+Ultrasound                        Central necrosis  8/31 (25.8%)  8/21 (38.1%) 0.57 (0.17-1.86) 0.375 0.810
+Ultrasound              Loss of nodal architecture   1/11 (9.1%) 15/41 (36.6%) 0.17 (0.02-1.49) 0.140 0.810
+Ultrasound                     Extranodal eruption    0/3 (0.0%) 16/49 (32.7%) 0.29 (0.01-5.95) 0.544 0.810
+Ultrasound                 Skin/dermis involvement   1/7 (14.3%) 15/45 (33.3%) 0.33 (0.04-3.03) 0.415 0.810
+Ultrasound Parotid/submandibular gland involvement  2/11 (18.2%) 14/41 (34.1%) 0.43 (0.08-2.26) 0.468 0.810
+Ultrasound                          Calcifications    0/4 (0.0%) 16/48 (33.3%) 0.22 (0.01-4.31) 0.299 0.810
+        CT                           Fat stranding  3/12 (25.0%)  7/26 (26.9%)  0.9 (0.19-4.34) 1.000 1.000
+        CT                   Asymmetric adenopathy  4/18 (22.2%)  6/20 (30.0%) 0.67 (0.15-2.89) 0.719 0.810
+        CT            Low-density ring enhancement  3/18 (16.7%)  7/20 (35.0%) 0.37 (0.08-1.74) 0.278 0.810
+        CT                           Necrotic foci  3/15 (20.0%)  7/23 (30.4%) 0.57 (0.12-2.68) 0.709 0.810
+        CT                        Skin involvement  2/13 (15.4%)  8/25 (32.0%) 0.39 (0.07-2.17) 0.441 0.810
+        CT         Subcutaneous tissue involvement  4/21 (19.0%)  6/17 (35.3%)  0.43 (0.1-1.89) 0.293 0.810
+        CT Parotid/submandibular gland involvement  5/17 (29.4%)  5/21 (23.8%) 1.33 (0.31-5.67) 0.727 0.810
+
+----------------------------------------------------------------------------------------------------
+SUCCESS: I&D ONLY (% successful) WITH vs WITHOUT EACH FINDING (text only); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding         With      Without      OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 6/26 (23.1%) 3/13 (23.1%)    1 (0.21-4.86) 1.000 1.000
+Ultrasound                        Central necrosis 6/24 (25.0%) 3/15 (20.0%) 1.33 (0.28-6.39) 1.000 1.000
+Ultrasound              Loss of nodal architecture  1/9 (11.1%) 8/30 (26.7%)  0.34 (0.04-3.2) 0.654 1.000
+Ultrasound                     Extranodal eruption   0/2 (0.0%) 9/37 (24.3%) 0.6 (0.03-13.64) 1.000 1.000
+Ultrasound                 Skin/dermis involvement  1/5 (20.0%) 8/34 (23.5%) 0.81 (0.08-8.35) 1.000 1.000
+Ultrasound Parotid/submandibular gland involvement 2/10 (20.0%) 7/29 (24.1%)  0.79 (0.13-4.6) 1.000 1.000
+Ultrasound                          Calcifications   0/4 (0.0%) 9/35 (25.7%) 0.31 (0.02-6.32) 0.556 1.000
+        CT                           Fat stranding  2/8 (25.0%) 4/20 (20.0%) 1.33 (0.19-9.27) 1.000 1.000
+        CT                   Asymmetric adenopathy 2/13 (15.4%) 4/15 (26.7%)  0.5 (0.08-3.32) 0.655 1.000
+        CT            Low-density ring enhancement 3/13 (23.1%) 3/15 (20.0%)   1.2 (0.2-7.31) 1.000 1.000
+        CT                           Necrotic foci 2/11 (18.2%) 4/17 (23.5%) 0.72 (0.11-4.82) 1.000 1.000
+        CT                        Skin involvement 2/12 (16.7%) 4/16 (25.0%)  0.6 (0.09-3.99) 0.673 1.000
+        CT         Subcutaneous tissue involvement 2/14 (14.3%) 4/14 (28.6%) 0.42 (0.06-2.77) 0.648 1.000
+        CT Parotid/submandibular gland involvement 3/13 (23.1%) 3/15 (20.0%)   1.2 (0.2-7.31) 1.000 1.000
+
+----------------------------------------------------------------------------------------------------
+SUCCESS: CURETTAGE ONLY (% successful) WITH vs WITHOUT EACH FINDING (text only); OR > 1 = more success
+----------------------------------------------------------------------------------------------------
+  Modality                                 Finding         With      Without       OR (95% CI)     p     q
+Ultrasound            Heterogeneously echoic nodes 6/13 (46.2%)  1/2 (50.0%) 0.86 (0.04-16.85) 1.000 1.000
+Ultrasound                        Central necrosis  2/7 (28.6%)  5/8 (62.5%)  0.24 (0.03-2.12) 0.315 1.000
+Ultrasound              Loss of nodal architecture   0/2 (0.0%) 7/13 (53.8%)  0.17 (0.01-4.31) 0.467 1.000
+Ultrasound                     Extranodal eruption   0/1 (0.0%) 7/14 (50.0%)  0.33 (0.01-9.57) 1.000 1.000
+Ultrasound                 Skin/dermis involvement   0/3 (0.0%) 7/12 (58.3%)      0.1 (0-2.47) 0.200 1.000
+Ultrasound Parotid/submandibular gland involvement   0/1 (0.0%) 7/14 (50.0%)  0.33 (0.01-9.57) 1.000 1.000
+Ultrasound                          Calcifications          0/0 7/15 (46.7%)        NA (NA-NA)    NA    NA
+        CT                           Fat stranding  1/5 (20.0%)  3/6 (50.0%)  0.25 (0.02-3.77) 0.545 1.000
+        CT                   Asymmetric adenopathy  2/5 (40.0%)  2/6 (33.3%)  1.33 (0.11-15.7) 1.000 1.000
+        CT            Low-density ring enhancement   0/6 (0.0%)  4/5 (80.0%)     0.03 (0-0.78) 0.015 0.197
+        CT                           Necrotic foci  1/4 (25.0%)  3/7 (42.9%)   0.44 (0.03-6.7) 1.000 1.000
+        CT                        Skin involvement   0/2 (0.0%)  4/9 (44.4%)  0.24 (0.01-6.51) 0.491 1.000
+        CT         Subcutaneous tissue involvement  2/8 (25.0%)  2/3 (66.7%)  0.17 (0.01-2.98) 0.491 1.000
+        CT Parotid/submandibular gland involvement  2/5 (40.0%)  2/6 (33.3%)  1.33 (0.11-15.7) 1.000 1.000
+
+----------------------------------------------------------------------------------------------------
 SUMMARY: FINDINGS WITH p < 0.05 (q = Benjamini-Hochberg across the 14 findings)
 ----------------------------------------------------------------------------------------------------
 Duration - Ultrasound Calcifications: median 13 vs 3 months; p<0.001, q 0.005
@@ -1184,9 +1325,16 @@ Any complication - CT Subcutaneous tissue involvement: 47.4% vs 29.0%; OR 2.21 (
 Fistula complication - Ultrasound Loss of nodal architecture: 27.8% vs 8.4%; OR 4.17 (1.66-10.51); p=0.003, q 0.016
 Fistula complication - Ultrasound Extranodal eruption: 50.0% vs 10.0%; OR 9 (2.38-34.09); p=0.003, q 0.016
 Fistula complication - Ultrasound Calcifications: 47.1% vs 8.7%; OR 9.36 (3.15-27.84); p<0.001, q 0.002
+Success: all interventions - CT Low-density ring enhancement: 10.7% vs 24.4%; OR 0.37 (0.14-0.96); p=0.043, q 0.406
+Success: complete excision - Ultrasound Central necrosis: 78.1% vs 91.4%; OR 0.34 (0.11-1); p=0.049, q 0.557
+Success: curettage only - CT Low-density ring enhancement: 0.0% vs 80.0%; OR 0.03 (0-0.78); p=0.015, q 0.197
 
 All comparisons are unadjusted and exploratory. A finding 'absent' means not reported on any study with
 findings recorded. Duration reflects time to last known disease, which also depends on follow-up length.
 [figure saved: figures/fig1_findings_vs_duration.png]
 [figure saved: figures/fig2_findings_vs_complications.png]
 [figure saved: figures/fig3_findings_vs_fistula.png]
+[figure saved: figures/fig4_findings_vs_success_all.png]
+[figure saved: figures/fig5_findings_vs_success_complete_excision.png]
+[figure saved: figures/fig6_findings_vs_success_ntm_antibiotics.png]
+[figure saved: figures/fig7_findings_vs_success_id_curettage.png]

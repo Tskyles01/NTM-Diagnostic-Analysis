@@ -220,6 +220,12 @@ F9 = "09_imaging_findings_outcomes"
 dur9, cmp9 = table(F9, "findings_vs_duration"), table(F9, "findings_vs_complications")
 
 
+succ9 = table(F9, "treatment_success_by_group")
+_cx = row_of(succ9, "Group", "complete excision")
+cx_rate = (f"overall, complete excision succeeded in {int(_cx['Patients all successful'])}/{int(_cx['Patients'])} "
+           f"patients ({_cx['Patient success %']:.1f}%)") if _cx is not None else ""
+
+
 def sig9(df, outcome=None):
     if df.empty:
         return "NA"
@@ -308,6 +314,9 @@ All comparisons are unadjusted and exploratory. Disease duration also depends on
 {fig(F9, "fig1_findings_vs_duration.png", "Findings vs disease duration", "Median (IQR) months of disease with vs without each finding.")}
 {fig(F9, "fig2_findings_vs_complications.png", "Findings vs complications", "% with any complication with vs without each finding; unadjusted OR and Fisher p.")}
 {fig(F9, "fig3_findings_vs_fistula.png", "Findings vs fistula", "% with a fistula complication with vs without each finding.")}
+**Imaging findings and complete-excision success.** Among patients who had a complete excision (`int_type` 4), success = every excision with a recorded `txfail` was not a treatment failure. {sig9(cmp9, "Success: complete excision") if sig9(cmp9, "Success: complete excision") != "none" else "No finding was associated with excision success after false-discovery-rate correction (all q ≥ 0.05)"}{"; " + cx_rate if cx_rate else ""}.
+
+{fig(F9, "fig5_findings_vs_success_complete_excision.png", "Findings vs complete excision success", "% of patients whose complete excision succeeded, with vs without each finding; unadjusted OR and Fisher p.")}
 **Lesion size.** Largest dimension on the first ultrasound: median {fnum(g(k8, "size_median"))} cm (n = {g(k8, "size_n")}).
 
 {fig(F8, "fig8_lesion_size.png", "Lesion size", "Size distribution, size vs symptom duration, and median size by group (Mann–Whitney p).")}

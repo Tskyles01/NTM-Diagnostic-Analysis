@@ -1,5 +1,5 @@
 r"""
-EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION AND COMPLICATIONS
+EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION, COMPLICATIONS AND TREATMENT SUCCESS
 
 PATIENTS
   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
@@ -13,6 +13,20 @@ OUTCOMES (same definitions as 06_delay_to_specialist; all require followup = 1)
   Disease duration = time_res: months from presentation to last known disease identification (as entered).
   Any complication = any comp___1-5 checked (missing if all comp boxes blank).
   Fistula complication = comp___2 (secondary).
+TREATMENT SUCCESS (txfail on each intervention instance: 0 = success, 1 = failure; blank = unknown, excluded)
+  Intervention groups (int_type / int_inexc_type):
+    All interventions combined = every intervention instance of any type (observation, antibiotics, procedures).
+    Complete excision = int_type 4.
+    NTM-directed antibiotics = int_type 2 whose regimen (int_abx_regimen) names >= 1 NTM-active drug:
+      clarithromycin, azithromycin, rifampin/rifampicin, rifabutin, ethambutol, amikacin, clofazimine,
+      moxifloxacin. Courses with only other antibiotics (e.g. cephalexin, amoxicillin, clindamycin) or no
+      regimen text are excluded from this group. Isoniazid (anti-TB) is not counted as NTM-directed.
+    I&D or curettage = int_type 3 with int_inexc_type 1 (I&D) or 2 (incision and curettage); each is also
+      reported separately in the text tables.
+  Patient-level success for a group = every instance of that group with a known txfail has txfail = 0;
+  failure = any instance of that group failed. Patients with no instance of that group (or all blank) are
+  excluded from that comparison. Does not require followup = 1 (txfail is recorded per intervention).
+  Reported as % SUCCESS with vs without each finding; OR > 1 = finding associated with higher success.
 TESTS (unadjusted, exploratory)
   Duration: median (IQR) with vs without the finding; Mann-Whitney U test.
   Complications: % with vs without; Fisher exact test; unadjusted odds ratio with Haldane-corrected 95% CI
@@ -23,7 +37,10 @@ FIGURES
   fig1_findings_vs_duration: median duration (IQR) with vs without each finding (US left, CT right).
   fig2_findings_vs_complications: % with any complication with vs without each finding (US left, CT right).
   fig3_findings_vs_fistula: same for fistula complication.
+  fig4-fig7: % treatment success with vs without each finding for all interventions combined (fig4),
+  complete excision (fig5), NTM-directed antibiotics (fig6), and I&D or curettage (fig7).
 """
+import re
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -38,6 +55,14 @@ CT = {"im_ct___1": "Fat stranding", "im_ct___2": "Asymmetric adenopathy", "im_ct
       "im_ct___4": "Necrotic foci", "im_ct___5": "Skin involvement", "im_ct___6": "Subcutaneous tissue involvement",
       "im_ct___7": "Parotid/submandibular gland involvement"}
 MODS = [("Ultrasound", 1, US), ("CT", 2, CT)]
+NTM_ABX = re.compile(r"clarithro|clarithromcyin|biaxin|azithro|zithromax|rifamp|rifabutin|ethambutol|amikacin|"
+                     r"clofazimine|moxiflox", re.I)
+SUCCESS = [("succ_all", "Success: all interventions", "fig4_findings_vs_success_all.png"),
+           ("succ_cx", "Success: complete excision", "fig5_findings_vs_success_complete_excision.png"),
+           ("succ_abx", "Success: NTM-directed antibiotics", "fig6_findings_vs_success_ntm_antibiotics.png"),
+           ("succ_idc", "Success: I&D or curettage", "fig7_findings_vs_success_id_curettage.png"),
+           ("succ_id", "Success: I&D only", None),
+           ("succ_cur", "Success: curettage only", None)]
 
 
 def patient_findings(im, code, boxes):
@@ -67,12 +92,13 @@ def add_q(df, pcol):
 
 
 def main():
-    R = Report("09_imaging_findings_outcomes", "Every US and CT finding vs disease duration and complications",
-               "fig1_findings_vs_duration, fig2_findings_vs_complications, fig3_findings_vs_fistula",
+    R = Report("09_imaging_findings_outcomes", "Every US and CT finding vs disease duration, complications and treatment success",
+               "fig1_findings_vs_duration, fig2_findings_vs_complications, fig3_findings_vs_fistula, "
+               "fig4-fig7 findings vs treatment success",
                "s09_imaging_findings_outcomes.py", __doc__)
     d = load_raw()
     require(d, ["record_id", "redcap_repeat_instrument", "inclusion_criteria___10", "im_type", "followup",
-                "time_res"] + list(US) + list(CT) + [f"comp___{i}" for i in range(1, 6)])
+                "time_res", "int_type", "int_inexc_type", "int_abx_regimen", "txfail"] + list(US) + list(CT) + [f"comp___{i}" for i in range(1, 6)])
     base, n_rec, n_excl = eligible_patients(d)
     base = base.set_index("record_id")
     im = d[d.redcap_repeat_instrument.eq("imaging") & d.record_id.isin(base.index)]
@@ -85,11 +111,38 @@ def main():
     out["fistula"] = num(base.comp___2).where(follow)
     out["fistula"] = out.fistula.where(out.fistula.isin([0, 1]) | out.fistula.isna(), np.nan)
 
+    # ---- treatment success per intervention group (patient level)
+    iv = d[d.redcap_repeat_instrument.eq("interventionsmanagement") & d.record_id.isin(base.index)].copy()
+    iv["it"], iv["sub"], iv["fail"] = num(iv.int_type), num(iv.int_inexc_type), num(iv.txfail)
+    iv["ntm_abx"] = iv.it.eq(2) & iv.int_abx_regimen.fillna("").str.contains(NTM_ABX)
+    groups = {"succ_all": pd.Series(True, index=iv.index), "succ_cx": iv.it.eq(4), "succ_abx": iv.ntm_abx,
+              "succ_idc": iv.it.eq(3) & iv["sub"].isin([1, 2]), "succ_id": iv.it.eq(3) & iv["sub"].eq(1),
+              "succ_cur": iv.it.eq(3) & iv["sub"].eq(2)}
+    inst_rows = []
+    for key, mask in groups.items():
+        g = iv[mask & iv.fail.isin([0, 1])]
+        out[key] = g.groupby("record_id").fail.max().map({0: 1.0, 1: 0.0}).reindex(out.index)
+        lab = next(l for k, l, _ in SUCCESS if k == key)
+        inst_rows.append({"Group": lab.replace("Success: ", ""), "Instances (known txfail)": len(g),
+                          "Instances successful": int(g.fail.eq(0).sum()),
+                          "Instance success %": 100 * g.fail.eq(0).mean() if len(g) else np.nan,
+                          "Patients": int(out[key].notna().sum()), "Patients all successful": int(out[key].eq(1).sum()),
+                          "Patient success %": 100 * out[key].eq(1).mean() / out[key].notna().mean()
+                          if out[key].notna().any() else np.nan,
+                          "Instances blank txfail": int((mask & iv.fail.isna()).sum())})
+    n_abx = int(iv.it.eq(2).sum()); n_ntm = int(iv.ntm_abx.sum())
+
     R.section("COHORT")
     R(f"Eligible patients: {len(base)}; with follow-up (followup = 1): {int(follow.sum())}")
     R(f"Disease duration available: {int(out.duration.notna().sum())}; complication status available: "
       f"{int(out.any_comp.notna().sum())}")
     R(f"Disease duration, all patients with follow-up: {miqr_txt(out.duration)} months")
+
+    R(f"\nAntibiotic courses (int_type 2): {n_abx}; NTM-directed by regimen text: {n_ntm}; "
+      f"other/no regimen text (excluded from the NTM-antibiotic group): {n_abx - n_ntm}")
+    R("\nTreatment success by intervention group (all eligible patients, before imaging restrictions):")
+    st = pd.DataFrame(inst_rows)
+    R.table(st.round(1)); R.table_csv(st, "treatment_success_by_group")
 
     dur_rows, comp_rows = [], []
     for mod, code, boxes in MODS:
@@ -107,7 +160,8 @@ def main():
                              "Without: median": mb["median"], "Without: Q1": mb["q1"], "Without: Q3": mb["q3"],
                              "Mann-Whitney p": p})
             # complications
-            for oc, olab in [("any_comp", "Any complication"), ("fistula", "Fistula complication")]:
+            for oc, olab in [("any_comp", "Any complication"), ("fistula", "Fistula complication")] + \
+                    [(k, l) for k, l, _ in SUCCESS]:
                 o = out.loc[pf.index, oc]
                 keep = o.notna()
                 h, y = has[keep], o[keep].eq(1)
@@ -135,8 +189,13 @@ def main():
     R.table(show[["Modality", "Finding", "With: n", "With: median (IQR)", "Without: n", "Without: median (IQR)", "p", "q"]])
     R.table_csv(dur, "findings_vs_duration")
 
-    for olab in ["Any complication", "Fistula complication"]:
-        R.section(f"{olab.upper()} WITH vs WITHOUT EACH FINDING ({'fig2' if olab.startswith('Any') else 'fig3'})")
+    figmap = {"Any complication": "fig2", "Fistula complication": "fig3",
+              **{l: (fn.split("_")[0] if fn else "text only") for _, l, fn in SUCCESS}}
+    for olab in ["Any complication", "Fistula complication"] + [l for _, l, _ in SUCCESS]:
+        if olab.startswith("Success"):
+            R.section(f"{olab.upper()} (% successful) WITH vs WITHOUT EACH FINDING ({figmap[olab]}); OR > 1 = more success")
+        else:
+            R.section(f"{olab.upper()} WITH vs WITHOUT EACH FINDING ({figmap[olab]})")
         s = cmp_[cmp_.Outcome == olab].copy()
         s["With"] = [f"{e}/{n} ({p:.1f}%)" if n else "0/0" for e, n, p in zip(s["With: events"], s["With: n"], s["With: %"])]
         s["Without"] = [f"{e}/{n} ({p:.1f}%)" if n else "0/0" for e, n, p in zip(s["Without: events"], s["Without: n"], s["Without: %"])]
@@ -184,13 +243,18 @@ def main():
              "Months from presentation to last known disease", "fig1_findings_vs_duration.png",
              annot=lambda r: f"n={int(r['With: n'])}/{int(r['Without: n'])}; p={ptxt(r['Mann-Whitney p'])}")
     for olab, fname in [("Any complication", "fig2_findings_vs_complications.png"),
-                        ("Fistula complication", "fig3_findings_vs_fistula.png")]:
+                        ("Fistula complication", "fig3_findings_vs_fistula.png")] + \
+            [(l, fn) for _, l, fn in SUCCESS if fn]:
         fig_pair(cmp_[cmp_.Outcome == olab], "With: %", "Without: %", False,
-                 f"{olab} with vs without each imaging finding (unadjusted)", f"% with {olab.lower()}", fname,
+                 f"{olab} with vs without each imaging finding (unadjusted)",
+                 (f"% of patients successful ({olab.replace('Success: ', '')})" if olab.startswith("Success")
+                  else f"% with {olab.lower()}"), fname,
                  xmax=110, annot=lambda r: f"OR {fnum(r.OR)}; p={ptxt(r['Fisher p'])}")
 
     R.key("n_eligible", len(base))
     R.key("n_sig_duration", int((dur["Mann-Whitney p"] < .05).sum()))
+    for k, l, _ in SUCCESS:
+        R.key(f"n_sig_{k}", int(((cmp_.Outcome == l) & (cmp_["Fisher p"] < .05)).sum()))
     R.key("n_sig_any_comp", int(((cmp_.Outcome == "Any complication") & (cmp_["Fisher p"] < .05)).sum()))
     R.finish()
 

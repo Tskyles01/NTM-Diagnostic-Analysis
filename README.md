@@ -82,6 +82,11 @@ All comparisons are unadjusted and exploratory. Disease duration also depends on
 ![Findings vs fistula](results/09_imaging_findings_outcomes/figures/fig3_findings_vs_fistula.png)
 *% with a fistula complication with vs without each finding.*
 
+**Imaging findings and complete-excision success.** Among patients who had a complete excision (`int_type` 4), success = every excision with a recorded `txfail` was not a treatment failure. No finding was associated with excision success after false-discovery-rate correction (all q ≥ 0.05); overall, complete excision succeeded in 212/244 patients (86.9%).
+
+![Findings vs complete excision success](results/09_imaging_findings_outcomes/figures/fig5_findings_vs_success_complete_excision.png)
+*% of patients whose complete excision succeeded, with vs without each finding; unadjusted OR and Fisher p.*
+
 **Lesion size.** Largest dimension on the first ultrasound: median 2.3 cm (n = 249).
 
 ![Lesion size](results/08_imaging/figures/fig8_lesion_size.png)
