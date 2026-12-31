@@ -100,19 +100,39 @@ At the first physical exam (n = 414), the most common sites were Level IIa (36.7
 
 ![Delay distribution](results/06_delay_to_specialist/figures/Fig16a_delay_distribution.png)
 ![Delay by initial physician](results/06_delay_to_specialist/figures/Fig16c_delay_by_initial_physician.png)
+![Onset to specialist distribution](results/06_delay_to_specialist/figures/Fig16l_onset_to_specialist_distribution.png)
+*Months from symptom onset to first ENT/ID visit (median 1.41; n = 302). Values above the 95th percentile are not drawn but are included in all statistics.*
 ![Onset to specialist components](results/06_delay_to_specialist/figures/Fig16m_onset_to_specialist_components.png)
+*Where the time goes: onset to first physician, first physician to ENT/ID, and the total.*
 
 **Delay and outcomes (exploratory).**
 - Complications: Spearman **ρ = 0.206, p < 0.001** (n = 340); median delay 19 vs 6 days with vs without a complication.
-- Adjusted for age and initial ENT: **OR 1.00 per 30 days (95% CI 0.97–1.03; p = 0.941)**.
+- Adjusted model (explained below): **OR 1.00 per 30 days (95% CI 0.97–1.03; p = 0.941)**.
 - Persistent disease: ρ = 0.02, p = 0.677.
 - Excluding children first seen by ENT, complications: ρ = 0.09, p = 0.176.
+- Intervention failure (any intervention instance with `txfail` = 1): ρ = 0.14, p = 0.017 (n = 300; 247 with failure, 53 without); median delay 19 vs 5 days.
 
 ![Delay vs complications](results/06_delay_to_specialist/figures/Fig16f_delay_vs_complications.png)
 
-![Adjusted model](results/06_delay_to_specialist/figures/Fig16j_adjusted_complications.png)
+![Delay vs intervention failure](results/06_delay_to_specialist/figures/Fig16g_delay_vs_intervention_failure.png)
+*Delay to specialist in children with vs without a failed intervention.*
 
-Other figures: [16e persistent disease](results/06_delay_to_specialist/figures/Fig16e_delay_vs_persistent_disease.png) · [16g intervention failure](results/06_delay_to_specialist/figures/Fig16g_delay_vs_intervention_failure.png) · [16h fistula](results/06_delay_to_specialist/figures/Fig16h_delay_vs_fistula.png) · [16i sensitivity](results/06_delay_to_specialist/figures/Fig16i_sensitivity_excluding_initial_ENT.png) · [16l onset distribution](results/06_delay_to_specialist/figures/Fig16l_onset_to_specialist_distribution.png) · [16n onset by physician](results/06_delay_to_specialist/figures/Fig16n_onset_to_specialist_by_initial_physician.png)
+#### Adjusted analysis: does delay still matter after accounting for other factors?
+
+The unadjusted correlation above could be confounded: children who see ENT first have a delay of 0 days by definition and are also managed by a specialist from the start. To separate the effect of delay itself, we fit a **logistic regression**:
+
+- **Outcome:** any documented complication at last follow-up (any of `comp___1`–`5` checked; requires `followup = 1`).
+- **Exposure:** delay from first physician to first ENT/ID visit, **per 30 days**.
+- **Adjusted for:** (1) **age at presentation** (years) and (2) **whether the first physician was ENT** (yes/no).
+- **Not adjusted for:** treatment type (surgery, antibiotics, observation). Treatment happens *after* the delay and may be how delay affects outcomes (a mediator), so adjusting for it would hide part of the effect.
+- **Sample:** 340 patients with a valid delay, known age, and follow-up; 119 had a complication. The model is fitted only if n ≥ 30 with ≥ 10 events and ≥ 10 non-events.
+
+**Result:** OR 1.00 per 30 days (95% CI 0.97–1.03; p = 0.941). An odds ratio of 1 means no change in the odds of a complication for each additional 30 days of delay. Once age and initial ENT were accounted for, delay itself was not associated with complications; the unadjusted correlation appears to reflect who the child saw first rather than the length of the delay.
+
+![Adjusted model](results/06_delay_to_specialist/figures/Fig16j_adjusted_complications.png)
+*Adjusted odds ratio (95% CI) for any complication per 30-day delay; dashed line at 1 = no association.*
+
+Other figures: [16e persistent disease](results/06_delay_to_specialist/figures/Fig16e_delay_vs_persistent_disease.png) · [16h fistula](results/06_delay_to_specialist/figures/Fig16h_delay_vs_fistula.png) · [16i sensitivity](results/06_delay_to_specialist/figures/Fig16i_sensitivity_excluding_initial_ENT.png) · [16n onset by physician](results/06_delay_to_specialist/figures/Fig16n_onset_to_specialist_by_initial_physician.png)
 
 ---
 

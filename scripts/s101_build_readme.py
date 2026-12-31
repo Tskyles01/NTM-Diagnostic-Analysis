@@ -178,6 +178,8 @@ em = row_of(byphys, "Group", "EM/Urgent Care")
 bo = table(F6, "delay_vs_binary_outcomes")
 comp = row_of(bo, "Outcome", "Any documented complication")
 pers = row_of(bo, "Outcome", "Persistent/recurrent disease")
+txf = row_of(bo, "Outcome", "Any intervention instance failed")
+adj_n, adj_ev = g(k6, "adj_comp_N"), g(k6, "adj_comp_Events")
 sens = table(F6, "sensitivity_excluding_initial_ENT")
 sc = row_of(sens, "Outcome", "Any complication")
 
@@ -281,22 +283,44 @@ At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common s
 - After a **pediatrics/family medicine** visit: median **{fnum(pf_m)} days** (IQR {fnum(pf_q1)}–{fnum(pf_q3)}; n = {pf_n}){f"; after EM/urgent care: {fnum(em['median'])} days" if em is not None else ""}.
 - Symptom onset → specialist: median **{miqr(on_m, on_q1, on_q3, " months")}** (n = {on_n}).
 
-{fig(F6, "Fig16a_delay_distribution.png", "Delay distribution")}{fig(F6, "Fig16c_delay_by_initial_physician.png", "Delay by initial physician")}{fig(F6, "Fig16m_onset_to_specialist_components.png", "Onset to specialist components")}
+{fig(F6, "Fig16a_delay_distribution.png", "Delay distribution")}{fig(F6, "Fig16c_delay_by_initial_physician.png", "Delay by initial physician")}{fig(F6, "Fig16l_onset_to_specialist_distribution.png", "Onset to specialist distribution", f"Months from symptom onset to first ENT/ID visit (median {fnum(on_m)}; n = {on_n}). Values above the 95th percentile are not drawn but are included in all statistics.")}{fig(F6, "Fig16m_onset_to_specialist_components.png", "Onset to specialist components", "Where the time goes: onset to first physician, first physician to ENT/ID, and the total.")}
 **Delay and outcomes (exploratory).**
 - Complications: Spearman **ρ = {f(rho, '.3f')}, {p_(rho_p)}** (n = {rho_n}){f"; median delay {fnum(comp['Median_delay_yes_days'])} vs {fnum(comp['Median_delay_no_days'])} days with vs without a complication" if comp is not None else ""}.
-- Adjusted for age and initial ENT: **{adj_txt}**.""")
+- Adjusted model (explained below): **{adj_txt}**.""")
 if pers is not None:
     w(f"- Persistent disease: ρ = {f(pers['Spearman_rho'])}, {p_(pers['Spearman_p'])}.")
 if sc is not None:
     w(f"- Excluding children first seen by ENT, complications: ρ = {f(sc['rho'])}, {p_(sc['p_value'])}.")
+if txf is not None:
+    w(f"- Intervention failure (any intervention instance with `txfail` = 1): ρ = {f(txf['Spearman_rho'])}, "
+      f"{p_(txf['Spearman_p'])} (n = {int(txf['N'])}; {int(txf['N_yes'])} with failure, {int(txf['N_no'])} without); "
+      f"median delay {fnum(txf['Median_delay_yes_days'])} vs {fnum(txf['Median_delay_no_days'])} days.")
 w("")
 w(fig(F6, "Fig16f_delay_vs_complications.png", "Delay vs complications"))
-w(fig(F6, "Fig16j_adjusted_complications.png", "Adjusted model"))
+w(fig(F6, "Fig16g_delay_vs_intervention_failure.png", "Delay vs intervention failure",
+      "Delay to specialist in children with vs without a failed intervention."))
+adj_expl = ("An odds ratio of 1 means no change in the odds of a complication for each additional 30 days of delay. "
+            "Once age and initial ENT were accounted for, delay itself was not associated with complications; the "
+            "unadjusted correlation appears to reflect who the child saw first rather than the length of the delay."
+            if adj_null else "The association between delay and complications persisted after adjustment.")
+w(f"""
+#### Adjusted analysis: does delay still matter after accounting for other factors?
+
+The unadjusted correlation above could be confounded: children who see ENT first have a delay of 0 days by definition and are also managed by a specialist from the start. To separate the effect of delay itself, we fit a **logistic regression**:
+
+- **Outcome:** any documented complication at last follow-up (any of `comp___1`–`5` checked; requires `followup = 1`).
+- **Exposure:** delay from first physician to first ENT/ID visit, **per 30 days**.
+- **Adjusted for:** (1) **age at presentation** (years) and (2) **whether the first physician was ENT** (yes/no).
+- **Not adjusted for:** treatment type (surgery, antibiotics, observation). Treatment happens *after* the delay and may be how delay affects outcomes (a mediator), so adjusting for it would hide part of the effect.
+- **Sample:** {adj_n} patients with a valid delay, known age, and follow-up; {adj_ev} had a complication. The model is fitted only if n ≥ 30 with ≥ 10 events and ≥ 10 non-events.
+
+**Result:** {adj_txt}. {adj_expl}
+""")
+w(fig(F6, "Fig16j_adjusted_complications.png", "Adjusted model",
+      "Adjusted odds ratio (95% CI) for any complication per 30-day delay; dashed line at 1 = no association."))
 others = [x for x in [link(F6, "Fig16e_delay_vs_persistent_disease.png", "16e persistent disease"),
-                      link(F6, "Fig16g_delay_vs_intervention_failure.png", "16g intervention failure"),
                       link(F6, "Fig16h_delay_vs_fistula.png", "16h fistula"),
                       link(F6, "Fig16i_sensitivity_excluding_initial_ENT.png", "16i sensitivity"),
-                      link(F6, "Fig16l_onset_to_specialist_distribution.png", "16l onset distribution"),
                       link(F6, "Fig16n_onset_to_specialist_by_initial_physician.png", "16n onset by physician")] if x]
 if others:
     w("Other figures: " + " · ".join(others))
