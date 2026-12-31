@@ -41,7 +41,26 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 **Imaging:** 989 studies (983 with modality recorded; 409 patients). Ultrasound (47.1%), CT (30.8%), chest radiograph (15.1%), MRI (7.0%).
 
-### 2. TB screening tests detect NTM poorly
+### 2. Which NTM species?
+*Folder: `07_ntm_species`* — 133 patients had an NTM identified by culture and/or PCR (132 with a species named). **M. avium complex** accounted for **119/133 (89.5%)** (95% CI 83.0–94.1). Other species: M. haemophilum (5), M. abscessus / chelonae complex (4), M. fortuitum (1), M. scrofulaceum (1), M. szulgai (1), M. celatum (1).
+
+| Species | Patients (% of 133) | Culture only | PCR only | Both |
+|---|---|---|---|---|
+| M. avium complex (MAC) | 119 (89.5%) | 87 | 10 | 22 |
+| M. haemophilum | 5 (3.8%) | 4 | 0 | 1 |
+| M. abscessus / chelonae complex | 4 (3.0%) | 3 | 1 | 0 |
+| M. fortuitum | 1 (0.8%) | 1 | 0 | 0 |
+| M. scrofulaceum | 1 (0.8%) | 1 | 0 | 0 |
+| M. szulgai | 1 (0.8%) | 1 | 0 | 0 |
+| M. celatum | 1 (0.8%) | 1 | 0 | 0 |
+| NTM, species not reported | 1 (0.8%) | 0 | 1 | 0 |
+
+![NTM species](results/07_ntm_species/figures/fig1_ntm_species.png)
+*Species identified by culture and/or PCR (each patient counted once per species; exact 95% CI). Grey = NTM reported without a species.*
+
+Species come from the free-text culture and PCR result fields. AFB stain results alone are not counted as a species identification.
+
+### 3. TB screening tests detect NTM poorly
 *Folders: `02_ppd`, `03_quantiferon`* — 91 children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
 
 | Test (confirmed NTM) | Positive | 95% CI |
@@ -61,7 +80,7 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 Results by confirmation source: [PPD](results/02_ppd/figures/fig2_ppd_result_by_confirmation_source.png) · [QuantiFERON](results/03_quantiferon/figures/fig2_quantiferon_result_by_confirmation_source.png)
 
-### 3. Pathology: granulomas common, AFB often absent
+### 4. Pathology: granulomas common, AFB often absent
 *Folder: `04_afb_pathology`* — **418/442 (94.6%)** had a biopsy or excision; 279 had an analyzable pathology read.
 
 | Finding (n = 279) | Result | 95% CI |
@@ -81,7 +100,7 @@ AFB was reported in 50.0% of lab-confirmed vs 33.5% of clinically diagnosed case
 
 ![AFB by identification source](results/04_afb_pathology/figures/fig2_afb_by_identification_source.png)
 
-### 4. Where the disease is
+### 5. Where the disease is
 *Folder: `05_lymph_node_distribution`* — Most common pathology-positive sites: Level IIa (49.8%), Level Ib (27.6%), Level IIb (24.4%), Parotid (18.6%). 255 of 279 had ≥1 positive level.
 
 ![Pathology-positive levels](results/05_lymph_node_distribution/figures/Fig14a_pathology_infected_levels.png)
@@ -91,7 +110,7 @@ At the first physical exam (n = 414), the most common sites were Level IIa (36.7
 ![First exam levels](results/05_lymph_node_distribution/figures/Fig14c_first_physical_exam_distribution.png)
 ![First exam appearance](results/05_lymph_node_distribution/figures/14d_first_exam_lymph_appear.png)
 
-### 5. Delay to specialist care
+### 6. Delay to specialist care
 *Folder: `06_delay_to_specialist`* — Days from first physician visit to first ENT/ID visit; 390 of 442 patients had a valid delay (52 with missing or contradictory dates were excluded, not imputed).
 
 - Overall delay: median **9 (0–41.75) days** (patients first seen by ENT = 0).
@@ -140,6 +159,7 @@ Other figures: [16e persistent disease](results/06_delay_to_specialist/figures/F
 
 - **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
 - **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
+- **NTM species:** named in `biop_culture_results` or `biop_pcr_results` text (MAC includes avium, intracellulare, hominissuis, marseillense); entries starting "No"/"Negative" are never assigned a species.
 - **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
 - **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
 - **Outcomes:** recorded at last follow-up; require `followup = 1`.
@@ -164,7 +184,11 @@ py scripts\s101_build_readme.py            # rebuild this README only
 ```
 run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
-scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract check, s100 combine, s101 README
+scripts/              common.py, tb_tests.py, s01–s07 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator
 results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
 ```
+
+## Privacy
+
+Only code, aggregate counts, and figures are uploaded. Record IDs, dates, and free text never appear; `.gitignore` blocks all CSV/Excel files. Some results include small cell counts—confirm public posting is consistent with the study's IRB approval and data-sharing terms.

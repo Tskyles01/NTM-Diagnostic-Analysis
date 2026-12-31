@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SCRIPTS = ["s01_cohort_presentation_imaging.py", "s02_ppd.py", "s03_quantiferon.py", "s04_afb_pathology.py",
-           "s05_lymph_node_distribution.py", "s06_delay_to_specialist.py",
+           "s05_lymph_node_distribution.py", "s06_delay_to_specialist.py", "s07_ntm_species.py",
            "s98_data_quality_check.py",          # PRIVATE output: results/patient_level/data_quality_flags.txt
            "s99_check_against_abstract.py",
            "s100_combine_results.py", "s101_build_readme.py"]            # results/ALL_RESULTS.txt (shareable; no record IDs)

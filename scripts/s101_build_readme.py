@@ -54,6 +54,11 @@ def ok(*v):
     return all(x is not None and not (isinstance(x, float) and np.isnan(x)) for x in v)
 
 
+def f(x, spec=".2f"):
+    """Format a number, or 'NA' if missing (an empty results folder never crashes the build)."""
+    return format(x, spec) if ok(x) else "NA"
+
+
 def pct(k, n, nd=1):
     return f"{100 * k / n:.{nd}f}%" if ok(k, n) and n else "NA"
 
@@ -102,20 +107,15 @@ def row_of(df, col, value):
     return r.iloc[0] if len(r) else None
 
 
-def f(x, spec=".2f"):
-    """Format a number, or 'NA' if missing (so an empty results folder never crashes the build)."""
-    return format(x, spec) if ok(x) else "NA"
-
-
 def strength(rho):
     a = abs(rho)
     return "negligible" if a < 0.1 else "weak" if a < 0.3 else "moderate" if a < 0.5 else "strong"
 
 
 # ----------------------------------------------------------------------------- load everything
-F1, F2, F3, F4, F5, F6 = ("01_cohort_presentation_imaging", "02_ppd", "03_quantiferon", "04_afb_pathology",
-                          "05_lymph_node_distribution", "06_delay_to_specialist")
-k1, k2, k3, k4, k5, k6 = (keys(f) for f in (F1, F2, F3, F4, F5, F6))
+F1, F2, F3, F4, F5, F6, F7 = ("01_cohort_presentation_imaging", "02_ppd", "03_quantiferon", "04_afb_pathology",
+                              "05_lymph_node_distribution", "06_delay_to_specialist", "07_ntm_species")
+k1, k2, k3, k4, k5, k6, k7 = (keys(x) for x in (F1, F2, F3, F4, F5, F6, F7))
 
 # --- 01 cohort
 N = g(k1, "n_eligible")
@@ -127,7 +127,7 @@ im_typed = g(k1, "imaging_typed")
 im = {name: g(k1, f"imaging_{key}") for name, key in
       [("Ultrasound", "us"), ("CT", "ct"), ("Chest radiograph", "cxr"), ("MRI", "mri")]}
 im_sorted = sorted(((n, v) for n, v in im.items() if ok(v)), key=lambda x: -x[1])
-im_txt = ", ".join(f"{n.lower() if n != 'CT' and n != 'MRI' else n} ({pct(v, im_typed)})" for n, v in im_sorted)
+im_txt = ", ".join(f"{n.lower() if n not in ('CT', 'MRI') else n} ({pct(v, im_typed)})" for n, v in im_sorted)
 inst = k1.get("n_institutions")
 
 # --- 02/03 TB tests
@@ -152,9 +152,7 @@ ta = table(F5, "first_exam_appearance")
 
 
 def top(df, label_col, n=3):
-    if df.empty:
-        return "NA"
-    if "Percent" not in df:
+    if df.empty or "Percent" not in df:
         return "NA"
     d = df.sort_values("Percent", ascending=False).head(n)
     return ", ".join(f"{r[label_col]} ({r['Percent']:.1f}%)" for _, r in d.iterrows())
@@ -173,19 +171,29 @@ on_n, on_m, on_q1, on_q3 = (g(k6, x) for x in ["onset_n", "onset_median", "onset
 rho, rho_p, rho_n = g(k6, "spearman_comp_rho"), g(k6, "spearman_comp_p"), g(k6, "spearman_comp_n")
 aor, alo, ahi, ap, astat = (g(k6, x) for x in ["adj_comp_Adjusted_OR_per_30d", "adj_comp_CI_low", "adj_comp_CI_high",
                                                 "adj_comp_p_value", "adj_comp_Status"])
+adj_n, adj_ev = g(k6, "adj_comp_N"), g(k6, "adj_comp_Events")
 byphys = table(F6, "delay_by_initial_physician")
 em = row_of(byphys, "Group", "EM/Urgent Care")
 bo = table(F6, "delay_vs_binary_outcomes")
 comp = row_of(bo, "Outcome", "Any documented complication")
 pers = row_of(bo, "Outcome", "Persistent/recurrent disease")
 txf = row_of(bo, "Outcome", "Any intervention instance failed")
-adj_n, adj_ev = g(k6, "adj_comp_N"), g(k6, "adj_comp_Events")
 sens = table(F6, "sensitivity_excluding_initial_ENT")
 sc = row_of(sens, "Outcome", "Any complication")
 
 adj_null = ok(alo, ahi) and alo <= 1 <= ahi
 adj_txt = (f"OR {f(aor)} per 30 days (95% CI {f(alo)}–{f(ahi)}; {p_(ap)})" if astat == "fitted" and ok(aor, alo, ahi)
            else f"adjusted model not fitted ({astat})")
+
+# --- 07 species
+sp_n, sp_named = g(k7, "species_patients_n"), g(k7, "species_named_n")
+sp = table(F7, "ntm_species")
+mac = row_of(sp, "Species", "M. avium complex (MAC)")
+non_mac = sp[(sp.Species != "M. avium complex (MAC)") & (sp.Species != "NTM, species not reported")] \
+    if not sp.empty else sp
+sp_rows = "\n".join(f"| {r.Species} | {int(r.Patients)} ({r.Percent:.1f}%) | {int(r['By culture only'])} | "
+                    f"{int(r['By PCR only'])} | {int(r['By both'])} |" for _, r in sp.iterrows()) if not sp.empty else ""
+non_mac_txt = ", ".join(f"{r.Species} ({int(r.Patients)})" for _, r in non_mac.iterrows()) if len(non_mac) else "none"
 
 # ----------------------------------------------------------------------------- write README
 L = []
@@ -234,7 +242,17 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 **Imaging:** {g(k1, "imaging_rows")} studies ({im_typed} with modality recorded; {g(k1, "imaging_patients")} patients). {im_txt[:1].upper() + im_txt[1:]}.
 
-### 2. TB screening tests detect NTM poorly
+### 2. Which NTM species?
+*Folder: `{F7}`* — {sp_n} patients had an NTM identified by culture and/or PCR ({sp_named} with a species named). **M. avium complex** accounted for **{kn(int(mac.Patients), sp_n) if mac is not None else "NA"}** (95% CI {ci(int(mac.Patients), sp_n) if mac is not None else "NA"}). Other species: {non_mac_txt}.
+
+| Species | Patients (% of {sp_n}) | Culture only | PCR only | Both |
+|---|---|---|---|---|
+{sp_rows}
+
+{fig(F7, "fig1_ntm_species.png", "NTM species", "Species identified by culture and/or PCR (each patient counted once per species; exact 95% CI). Grey = NTM reported without a species.")}
+Species come from the free-text culture and PCR result fields. AFB stain results alone are not counted as a species identification.
+
+### 3. TB screening tests detect NTM poorly
 *Folders: `{F2}`, `{F3}`* — {n_conf} children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
 
 | Test (confirmed NTM) | Positive | 95% CI |
@@ -254,7 +272,7 @@ if links:
     w("Results by confirmation source: " + " · ".join(links))
 
 w(f"""
-### 3. Pathology: granulomas common, AFB often absent
+### 4. Pathology: granulomas common, AFB often absent
 *Folder: `{F4}`* — **{kn(bx_k, n4)}** had a biopsy or excision; {pn} had an analyzable pathology read.
 
 | Finding (n = {pn}) | Result | 95% CI |
@@ -269,14 +287,14 @@ AFB was reported in {pct(lab_afb, lab_n)} of lab-confirmed vs {pct(cl_afb, cl_n)
 {fig(F4, "fig0_cohort_flow.png", "Cohort flow", f"From {N} patients to {pn} with a pathology read.")}
 {fig(F4, "fig1_afb_and_necrotizing.png", "AFB and necrotizing granulomas", "Necrotizing granulomas vs AFB, overall and by subgroup.")}
 {fig(F4, "fig2_afb_by_identification_source.png", "AFB by identification source")}
-### 4. Where the disease is
+### 5. Where the disease is
 *Folder: `{F5}`* — Most common pathology-positive sites: {top(tp, "Level", 4)}. {g(k5, "path_any_positive_level_n")} of {g(k5, "path_cohort_n")} had ≥1 positive level.
 
 {fig(F5, "Fig14a_pathology_infected_levels.png", "Pathology-positive levels")}
 At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common sites were {top(te, "Level")}. Nodes were most often {top(ta, "Finding", 2).lower()}; fistula was present in {find(ta, "Finding", "Fistula")}.
 
 {fig(F5, "Fig14c_first_physical_exam_distribution.png", "First exam levels")}{fig(F5, "14d_first_exam_lymph_appear.png", "First exam appearance")}
-### 5. Delay to specialist care
+### 6. Delay to specialist care
 *Folder: `{F6}`* — Days from first physician visit to first ENT/ID visit; {dly_n} of {N} patients had a valid delay ({N - dly_n if ok(N, dly_n) else "NA"} with missing or contradictory dates were excluded, not imputed).
 
 - Overall delay: median **{miqr(dly_m, dly_q1, dly_q3, " days")}** (patients first seen by ENT = 0).
@@ -332,6 +350,7 @@ w(f"""
 
 - **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
 - **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
+- **NTM species:** named in `biop_culture_results` or `biop_pcr_results` text (MAC includes avium, intracellulare, hominissuis, marseillense); entries starting "No"/"Negative" are never assigned a species.
 - **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
 - **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
 - **Outcomes:** recorded at last follow-up; require `followup = 1`.
@@ -356,12 +375,14 @@ py scripts\\s101_build_readme.py            # rebuild this README only
 ```
 run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
-scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract check, s100 combine, s101 README
+scripts/              common.py, tb_tests.py, s01–s07 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator
 results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
 ```
 
+## Privacy
 
+Only code, aggregate counts, and figures are uploaded. Record IDs, dates, and free text never appear; `.gitignore` blocks all CSV/Excel files. Some results include small cell counts—confirm public posting is consistent with the study's IRB approval and data-sharing terms.
 """)
 
 text = re.sub(r"\n{3,}", "\n\n", "\n".join(L)).strip() + "\n"
