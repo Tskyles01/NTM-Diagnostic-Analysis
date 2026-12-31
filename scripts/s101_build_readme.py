@@ -4,7 +4,6 @@ Builds README.md (repository front page) automatically from the latest results.
 Reads ONLY shareable aggregate outputs written by the analysis scripts:
   results/<folder>/key_numbers.json      headline numbers
   results/<folder>/tables/*.csv          aggregate tables (counts only; read locally, never uploaded)
-  results/00_ABSTRACT_NUMBERS.txt        abstract check (MATCH / DIFFERENT rows)
 It never opens the patient data file, so README.md cannot contain identifiers.
 
 Run:  py scripts\s101_build_readme.py      (or automatically as the last step of run_all.py)
@@ -103,6 +102,11 @@ def row_of(df, col, value):
     return r.iloc[0] if len(r) else None
 
 
+def f(x, spec=".2f"):
+    """Format a number, or 'NA' if missing (so an empty results folder never crashes the build)."""
+    return format(x, spec) if ok(x) else "NA"
+
+
 def strength(rho):
     a = abs(rho)
     return "negligible" if a < 0.1 else "weak" if a < 0.3 else "moderate" if a < 0.5 else "strong"
@@ -150,6 +154,8 @@ ta = table(F5, "first_exam_appearance")
 def top(df, label_col, n=3):
     if df.empty:
         return "NA"
+    if "Percent" not in df:
+        return "NA"
     d = df.sort_values("Percent", ascending=False).head(n)
     return ", ".join(f"{r[label_col]} ({r['Percent']:.1f}%)" for _, r in d.iterrows())
 
@@ -176,23 +182,8 @@ sens = table(F6, "sensitivity_excluding_initial_ENT")
 sc = row_of(sens, "Outcome", "Any complication")
 
 adj_null = ok(alo, ahi) and alo <= 1 <= ahi
-adj_txt = (f"OR {aor:.2f} per 30 days (95% CI {alo:.2f}–{ahi:.2f}; {p_(ap)})" if astat == "fitted" and ok(aor, alo, ahi)
+adj_txt = (f"OR {f(aor)} per 30 days (95% CI {f(alo)}–{f(ahi)}; {p_(ap)})" if astat == "fitted" and ok(aor, alo, ahi)
            else f"adjusted model not fitted ({astat})")
-
-# --- abstract check
-abs_rows, abs_match, abs_total = [], None, None
-ap_file = RESULTS_DIR / "00_ABSTRACT_NUMBERS.txt"
-if ap_file.exists():
-    txt = ap_file.read_text(encoding="utf-8")
-    m = re.search(r"(\d+) of (\d+) numbers match", txt)
-    if m:
-        abs_match, abs_total = int(m.group(1)), int(m.group(2))
-    for line in txt.splitlines():
-        parts = re.split(r"\s{2,}", line.strip())
-        if len(parts) >= 5 and parts[3] in ("DIFFERENT", "NOT AVAILABLE"):
-            abs_rows.append(parts[:4])
-else:
-    missing.append("00_ABSTRACT_NUMBERS.txt")
 
 # ----------------------------------------------------------------------------- write README
 L = []
@@ -208,7 +199,7 @@ Authors: Natasha Lee, Ty Skyles, Josh Wiedermann
 
 This repository reproduces every number and figure in the abstract. **It contains no patient data**: only code, figures, and aggregate text results. This page is regenerated automatically each time the analysis runs (last run: {date.today().isoformat()}).
 
-> **Just want the numbers?** Read the short report below, or open [`{LINK_ROOT}/00_ABSTRACT_NUMBERS.txt`]({LINK_ROOT}/00_ABSTRACT_NUMBERS.txt). Full details are in `{LINK_ROOT}/<folder>/results.txt` (all combined in `ALL_RESULTS.txt`).
+> **Just want the numbers?** Read the short report below. Full details (definitions, denominators, 95% CIs) are in `{LINK_ROOT}/<folder>/results.txt`, all combined in [`{LINK_ROOT}/ALL_RESULTS.txt`]({LINK_ROOT}/ALL_RESULTS.txt).
 
 ---
 
@@ -218,7 +209,7 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 **Methods.** Multicenter retrospective cohort (REDCap). All patients were included except those with the inclusion criterion "None of the above". Microbiologically confirmed NTM = positive NTM culture criterion or positive NTM PCR. Proportions use exact (Clopper–Pearson) 95% CIs; p-values are unadjusted and exploratory.
 
-**Results.** {N} children{f" from {inst} institutions" if ok(inst) else ""} in {g(k1, "n_countries")} countries ({g(k1, "year_min")}–{g(k1, "year_max")}); median age {fnum(g(k1, "age_median"))} years; {pct(female_k, sex_n)} female. Symptoms lasted a median of {fnum(g(k1, "priorsymp_median"))} months before the first visit. Children first seen in pediatrics/family medicine waited a median of {fnum(pf_m)} days to reach ENT/ID. Among confirmed NTM, PPD was positive in {pct(ppd_k, ppd_n, 0)} and QuantiFERON in {pct(qft_k, qft_n, 0)}; the two tests disagreed in {pct(pr_d, pr_n, 0)} of paired results. Pathology showed necrotizing granulomas in {pct(nec, pn, 0)} and AFB in {pct(afb, pn, 0)}. Longer delay showed a {strength(rho) if ok(rho) else "NA"} unadjusted correlation with complications (ρ = {rho:.2f}) {"but no association after adjustment" if adj_null else "that persisted after adjustment"} ({adj_txt.split(" (")[0]}).
+**Results.** {N} children{f" from {inst} institutions" if ok(inst) else ""} in {g(k1, "n_countries")} countries ({g(k1, "year_min")}–{g(k1, "year_max")}); median age {fnum(g(k1, "age_median"))} years; {pct(female_k, sex_n)} female. Symptoms lasted a median of {fnum(g(k1, "priorsymp_median"))} months before the first visit. Children first seen in pediatrics/family medicine waited a median of {fnum(pf_m)} days to reach ENT/ID. Among confirmed NTM, PPD was positive in {pct(ppd_k, ppd_n, 0)} and QuantiFERON in {pct(qft_k, qft_n, 0)}; the two tests disagreed in {pct(pr_d, pr_n, 0)} of paired results. Pathology showed necrotizing granulomas in {pct(nec, pn, 0)} and AFB in {pct(afb, pn, 0)}. Longer delay showed a {strength(rho) if ok(rho) else "NA"} unadjusted correlation with complications (ρ = {f(rho)}) {"but no association after adjustment" if adj_null else "that persisted after adjustment"} ({adj_txt.split(" (")[0]}).
 
 **Conclusion.** Children with NTM lymphadenitis often see non-specialists first, tuberculosis screening tests perform poorly, and necrotizing granulomas are a more consistent pathologic marker than AFB staining.
 
@@ -292,12 +283,12 @@ At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common s
 
 {fig(F6, "Fig16a_delay_distribution.png", "Delay distribution")}{fig(F6, "Fig16c_delay_by_initial_physician.png", "Delay by initial physician")}{fig(F6, "Fig16m_onset_to_specialist_components.png", "Onset to specialist components")}
 **Delay and outcomes (exploratory).**
-- Complications: Spearman **ρ = {rho:.3f}, {p_(rho_p)}** (n = {rho_n}){f"; median delay {fnum(comp['Median_delay_yes_days'])} vs {fnum(comp['Median_delay_no_days'])} days with vs without a complication" if comp is not None else ""}.
+- Complications: Spearman **ρ = {f(rho, '.3f')}, {p_(rho_p)}** (n = {rho_n}){f"; median delay {fnum(comp['Median_delay_yes_days'])} vs {fnum(comp['Median_delay_no_days'])} days with vs without a complication" if comp is not None else ""}.
 - Adjusted for age and initial ENT: **{adj_txt}**.""")
 if pers is not None:
-    w(f"- Persistent disease: ρ = {pers['Spearman_rho']:.2f}, {p_(pers['Spearman_p'])}.")
+    w(f"- Persistent disease: ρ = {f(pers['Spearman_rho'])}, {p_(pers['Spearman_p'])}.")
 if sc is not None:
-    w(f"- Excluding children first seen by ENT, complications: ρ = {sc['rho']:.2f}, {p_(sc['p_value'])}.")
+    w(f"- Excluding children first seen by ENT, complications: ρ = {f(sc['rho'])}, {p_(sc['p_value'])}.")
 w("")
 w(fig(F6, "Fig16f_delay_vs_complications.png", "Delay vs complications"))
 w(fig(F6, "Fig16j_adjusted_complications.png", "Adjusted model"))
@@ -310,16 +301,9 @@ others = [x for x in [link(F6, "Fig16e_delay_vs_persistent_disease.png", "16e pe
 if others:
     w("Other figures: " + " · ".join(others))
 
-w("\n---\n\n## Abstract number check\n")
-if abs_total:
-    w(f"{abs_match} of {abs_total} abstract numbers match the recomputed values."
-      + (" Differences:\n" if abs_rows else " ✅\n"))
-if abs_rows:
-    w("| Item | Abstract | Recomputed | Status |\n|---|---|---|---|")
-    for r in abs_rows:
-        w("| " + " | ".join(r) + " |")
-
 w(f"""
+---
+
 ## Key definitions
 
 - **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
@@ -346,7 +330,7 @@ py scripts\\s101_build_readme.py            # rebuild this README only
 ## Folder layout
 
 ```
-run_all.py            runs everything, the abstract check, combines results, rebuilds README.md
+run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
 scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator

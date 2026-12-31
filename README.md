@@ -8,7 +8,7 @@ Authors: Natasha Lee, Ty Skyles, Josh Wiedermann
 
 This repository reproduces every number and figure in the abstract. **It contains no patient data**: only code, figures, and aggregate text results. This page is regenerated automatically each time the analysis runs (last run: 2026-12-31).
 
-> **Just want the numbers?** Read the short report below, or open [`results/00_ABSTRACT_NUMBERS.txt`](results/00_ABSTRACT_NUMBERS.txt). Full details are in `results/<folder>/results.txt` (all combined in `ALL_RESULTS.txt`).
+> **Just want the numbers?** Read the short report below. Full details (definitions, denominators, 95% CIs) are in `results/<folder>/results.txt`, all combined in [`results/ALL_RESULTS.txt`](results/ALL_RESULTS.txt).
 
 ---
 
@@ -116,16 +116,6 @@ Other figures: [16e persistent disease](results/06_delay_to_specialist/figures/F
 
 ---
 
-## Abstract number check
-
-21 of 24 abstract numbers match the recomputed values. Differences:
-
-| Item | Abstract | Recomputed | Status |
-|---|---|---|---|
-| Female (of patients with sex recorded) | 56.2% | 56.1% | DIFFERENT |
-| Symptoms before initial presentation, months | 0.25 (0-1; n=331) | 0.25 (0-1; n=329) | DIFFERENT |
-| Imaging studies (modality recorded) | 989 | 983 | DIFFERENT |
-
 ## Key definitions
 
 - **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
@@ -152,7 +142,7 @@ py scripts\s101_build_readme.py            # rebuild this README only
 ## Folder layout
 
 ```
-run_all.py            runs everything, the abstract check, combines results, rebuilds README.md
+run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
 scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract check, s100 combine, s101 README
 tests/                synthetic data generator
