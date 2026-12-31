@@ -2,7 +2,7 @@
 DOES QUANTIFERON-TB GOLD DETECT NTM? QUANTIFERON SENSITIVITY
 Figures reproduced: fig1_quantiferon_sensitivity, fig2_quantiferon_result_by_confirmation_source
 Produced by: scripts/s03_quantiferon.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE

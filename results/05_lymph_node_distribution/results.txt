@@ -2,7 +2,7 @@
 LYMPH NODE LEVELS: PATHOLOGY-POSITIVE LEVELS AND EARLIEST PHYSICAL EXAM
 Figures reproduced: Fig14a_pathology_infected_levels, Fig14c_first_physical_exam_distribution, 14d_first_exam_lymph_appear
 Produced by: scripts/s05_lymph_node_distribution.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE

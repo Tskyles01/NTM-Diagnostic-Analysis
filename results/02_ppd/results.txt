@@ -2,7 +2,7 @@
 DOES PPD DETECT NTM? PPD SENSITIVITY AND PPD VS QUANTIFERON AGREEMENT
 Figures reproduced: fig1_ppd_sensitivity, fig2_ppd_result_by_confirmation_source, fig3_ppd_vs_quantiferon
 Produced by: scripts/s02_ppd.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE

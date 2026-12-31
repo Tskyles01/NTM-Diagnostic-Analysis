@@ -2,7 +2,7 @@
 AFB STAINING AND NECROTIZING GRANULOMAS ON PATHOLOGY (ALL NTM PATIENTS)
 Figures reproduced: fig0_cohort_flow, fig1_afb_and_necrotizing, fig2_afb_by_identification_source
 Produced by: scripts/s04_afb_pathology.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE

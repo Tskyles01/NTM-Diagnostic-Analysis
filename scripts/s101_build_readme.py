@@ -1,0 +1,367 @@
+r"""
+Builds README.md (repository front page) automatically from the latest results.
+
+Reads ONLY shareable aggregate outputs written by the analysis scripts:
+  results/<folder>/key_numbers.json      headline numbers
+  results/<folder>/tables/*.csv          aggregate tables (counts only; read locally, never uploaded)
+  results/00_ABSTRACT_NUMBERS.txt        abstract check (MATCH / DIFFERENT rows)
+It never opens the patient data file, so README.md cannot contain identifiers.
+
+Run:  py scripts\s101_build_readme.py      (or automatically as the last step of run_all.py)
+With run_all.py --synthetic, output goes to results_synthetic/README_synthetic.md, so the real README
+is never overwritten by fake numbers.
+
+To change wording, edit the text in this script (not README.md - it is overwritten on every run).
+"""
+import json
+import re
+from datetime import date
+import numpy as np
+import pandas as pd
+from common import ROOT, RESULTS_DIR, cp_ci, ptxt, fnum, find_data_file
+
+SYNTHETIC = RESULTS_DIR.resolve() != (ROOT / "results").resolve()
+OUT = (RESULTS_DIR / "README_synthetic.md") if SYNTHETIC else (ROOT / "README.md")
+LINK_ROOT = RESULTS_DIR.relative_to(ROOT).as_posix() if RESULTS_DIR.is_relative_to(ROOT) else "results"
+missing = []          # anything not found is listed at the end of the run
+
+
+# ----------------------------------------------------------------------------- loaders
+def keys(folder):
+    p = RESULTS_DIR / folder / "key_numbers.json"
+    if not p.exists():
+        missing.append(f"{folder}/key_numbers.json")
+        return {}
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def table(folder, name):
+    p = RESULTS_DIR / folder / "tables" / f"{name}.csv"
+    if not p.exists():
+        missing.append(f"{folder}/tables/{name}.csv")
+        return pd.DataFrame()
+    return pd.read_csv(p)
+
+
+def g(d, k):
+    v = d.get(k)
+    if v is None:
+        missing.append(f"key '{k}'")
+    return v
+
+
+# ----------------------------------------------------------------------------- formatting
+def ok(*v):
+    return all(x is not None and not (isinstance(x, float) and np.isnan(x)) for x in v)
+
+
+def pct(k, n, nd=1):
+    return f"{100 * k / n:.{nd}f}%" if ok(k, n) and n else "NA"
+
+
+def kn(k, n):
+    """'23/46 (50.0%)'"""
+    return f"{k}/{n} ({pct(k, n)})" if ok(k, n) else "NA"
+
+
+def ci(k, n):
+    if not ok(k, n) or not n:
+        return "NA"
+    lo, hi = cp_ci(k, n)
+    return f"{lo:.1f}–{hi:.1f}"
+
+
+def p_(v):
+    if not ok(v):
+        return "p = NA"
+    t = ptxt(v)
+    return f"p {t[0]} {t[1:]}" if t.startswith("<") else f"p = {t}"
+
+
+def miqr(m, q1, q3, unit=""):
+    return f"{fnum(m)} ({fnum(q1)}–{fnum(q3)}){unit}" if ok(m, q1, q3) else "NA"
+
+
+def fig(folder, name, alt, caption=""):
+    p = RESULTS_DIR / folder / "figures" / name
+    if not p.exists():
+        missing.append(f"{folder}/figures/{name}")
+        return ""
+    s = f"![{alt}]({LINK_ROOT}/{folder}/figures/{name})"
+    return s + (f"\n*{caption}*\n" if caption else "\n")
+
+
+def link(folder, name, label):
+    p = RESULTS_DIR / folder / "figures" / name
+    return f"[{label}]({LINK_ROOT}/{folder}/figures/{name})" if p.exists() else None
+
+
+def row_of(df, col, value):
+    if df.empty or col not in df:
+        return None
+    r = df[df[col].astype(str).eq(value)]
+    return r.iloc[0] if len(r) else None
+
+
+def strength(rho):
+    a = abs(rho)
+    return "negligible" if a < 0.1 else "weak" if a < 0.3 else "moderate" if a < 0.5 else "strong"
+
+
+# ----------------------------------------------------------------------------- load everything
+F1, F2, F3, F4, F5, F6 = ("01_cohort_presentation_imaging", "02_ppd", "03_quantiferon", "04_afb_pathology",
+                          "05_lymph_node_distribution", "06_delay_to_specialist")
+k1, k2, k3, k4, k5, k6 = (keys(f) for f in (F1, F2, F3, F4, F5, F6))
+
+# --- 01 cohort
+N = g(k1, "n_eligible")
+female_k, sex_n = g(k1, "female_k"), g(k1, "sex_known_n")
+phys = table(F1, "initial_physician")
+phys_txt = ", ".join(f"{r['Initial physician']} {r['% of eligible']:.1f}%"
+                     for _, r in phys.iterrows() if r["Initial physician"] != "(blank)") if not phys.empty else "NA"
+im_typed = g(k1, "imaging_typed")
+im = {name: g(k1, f"imaging_{key}") for name, key in
+      [("Ultrasound", "us"), ("CT", "ct"), ("Chest radiograph", "cxr"), ("MRI", "mri")]}
+im_sorted = sorted(((n, v) for n, v in im.items() if ok(v)), key=lambda x: -x[1])
+im_txt = ", ".join(f"{n.lower() if n != 'CT' and n != 'MRI' else n} ({pct(v, im_typed)})" for n, v in im_sorted)
+inst = k1.get("n_institutions")
+
+# --- 02/03 TB tests
+n_conf = g(k2, "ppd_n_confirmed")
+ppd_k, ppd_n = g(k2, "ppd_sens_k"), g(k2, "ppd_sens_n")
+qft_k, qft_n = g(k3, "qft_sens_k"), g(k3, "qft_sens_n")
+pr_n, pr_d = g(k2, "paired_all_n"), g(k2, "paired_all_discordant")
+pr_pq, pr_kappa, pr_p = g(k2, "paired_all_ppdpos_qftneg"), g(k2, "paired_all_kappa"), g(k2, "paired_all_mcnemar_p")
+
+# --- 04 pathology
+bx_k, n4 = g(k4, "biopsy_excision_k"), g(k4, "n_analyzed")
+pn, afb, nec, either = g(k4, "path_n"), g(k4, "afb_k"), g(k4, "nec_k"), g(k4, "either_k")
+lab_n, lab_afb, lab_nec = g(k4, "lab_path_n"), g(k4, "lab_afb_k"), g(k4, "lab_nec_k")
+cl_n, cl_afb = g(k4, "clin_path_n"), g(k4, "clin_afb_k")
+cl_nec = (nec - lab_nec) if ok(nec, lab_nec) else None
+p_afb, p_nec = g(k4, "p_afb_lab_vs_clin"), g(k4, "p_nec_lab_vs_clin")
+
+# --- 05 node levels
+tp = table(F5, "pathology_positive_levels")
+te = table(F5, "first_exam_levels")
+ta = table(F5, "first_exam_appearance")
+
+
+def top(df, label_col, n=3):
+    if df.empty:
+        return "NA"
+    d = df.sort_values("Percent", ascending=False).head(n)
+    return ", ".join(f"{r[label_col]} ({r['Percent']:.1f}%)" for _, r in d.iterrows())
+
+
+def find(df, label_col, name):
+    r = row_of(df, label_col, name)
+    return f"{r['Percent']:.1f}%" if r is not None else "NA"
+
+
+# --- 06 delay
+dly_n, dly_m, dly_q1, dly_q3 = (g(k6, x) for x in ["valid_delay_n", "delay_median", "delay_q1", "delay_q3"])
+pf_m, pf_q1, pf_q3, pf_n = (g(k6, x) for x in ["pedsfm_delay_median", "pedsfm_delay_q1", "pedsfm_delay_q3",
+                                                "pedsfm_delay_n"])
+on_n, on_m, on_q1, on_q3 = (g(k6, x) for x in ["onset_n", "onset_median", "onset_q1", "onset_q3"])
+rho, rho_p, rho_n = g(k6, "spearman_comp_rho"), g(k6, "spearman_comp_p"), g(k6, "spearman_comp_n")
+aor, alo, ahi, ap, astat = (g(k6, x) for x in ["adj_comp_Adjusted_OR_per_30d", "adj_comp_CI_low", "adj_comp_CI_high",
+                                                "adj_comp_p_value", "adj_comp_Status"])
+byphys = table(F6, "delay_by_initial_physician")
+em = row_of(byphys, "Group", "EM/Urgent Care")
+bo = table(F6, "delay_vs_binary_outcomes")
+comp = row_of(bo, "Outcome", "Any documented complication")
+pers = row_of(bo, "Outcome", "Persistent/recurrent disease")
+sens = table(F6, "sensitivity_excluding_initial_ENT")
+sc = row_of(sens, "Outcome", "Any complication")
+
+adj_null = ok(alo, ahi) and alo <= 1 <= ahi
+adj_txt = (f"OR {aor:.2f} per 30 days (95% CI {alo:.2f}–{ahi:.2f}; {p_(ap)})" if astat == "fitted" and ok(aor, alo, ahi)
+           else f"adjusted model not fitted ({astat})")
+
+# --- abstract check
+abs_rows, abs_match, abs_total = [], None, None
+ap_file = RESULTS_DIR / "00_ABSTRACT_NUMBERS.txt"
+if ap_file.exists():
+    txt = ap_file.read_text(encoding="utf-8")
+    m = re.search(r"(\d+) of (\d+) numbers match", txt)
+    if m:
+        abs_match, abs_total = int(m.group(1)), int(m.group(2))
+    for line in txt.splitlines():
+        parts = re.split(r"\s{2,}", line.strip())
+        if len(parts) >= 5 and parts[3] in ("DIFFERENT", "NOT AVAILABLE"):
+            abs_rows.append(parts[:4])
+else:
+    missing.append("00_ABSTRACT_NUMBERS.txt")
+
+# ----------------------------------------------------------------------------- write README
+L = []
+w = L.append
+w(f"""<!-- AUTO-GENERATED by scripts/s101_build_readme.py on {date.today().isoformat()} from {find_data_file().name}.
+     Do not edit by hand: edit the script and re-run run_all.py. -->
+{"> **SYNTHETIC TEST DATA - these numbers are meaningless.**" if SYNTHETIC else ""}
+
+# The Diagnostic Odyssey of Pediatric NTM Cervicofacial Lymphadenitis
+
+**Diagnostic delays, testing limitations, and histopathologic findings in a multicenter cohort.**
+Authors: Natasha Lee, Ty Skyles, Josh Wiedermann
+
+This repository reproduces every number and figure in the abstract. **It contains no patient data**: only code, figures, and aggregate text results. This page is regenerated automatically each time the analysis runs (last run: {date.today().isoformat()}).
+
+> **Just want the numbers?** Read the short report below, or open [`{LINK_ROOT}/00_ABSTRACT_NUMBERS.txt`]({LINK_ROOT}/00_ABSTRACT_NUMBERS.txt). Full details are in `{LINK_ROOT}/<folder>/results.txt` (all combined in `ALL_RESULTS.txt`).
+
+---
+
+## Abstract
+
+**Objective.** To describe the diagnostic pathway of children with nontuberculous mycobacterial (NTM) cervicofacial lymphadenitis: time to specialist care, imaging, tuberculosis screening test performance, and histopathology.
+
+**Methods.** Multicenter retrospective cohort (REDCap). All patients were included except those with the inclusion criterion "None of the above". Microbiologically confirmed NTM = positive NTM culture criterion or positive NTM PCR. Proportions use exact (Clopper–Pearson) 95% CIs; p-values are unadjusted and exploratory.
+
+**Results.** {N} children{f" from {inst} institutions" if ok(inst) else ""} in {g(k1, "n_countries")} countries ({g(k1, "year_min")}–{g(k1, "year_max")}); median age {fnum(g(k1, "age_median"))} years; {pct(female_k, sex_n)} female. Symptoms lasted a median of {fnum(g(k1, "priorsymp_median"))} months before the first visit. Children first seen in pediatrics/family medicine waited a median of {fnum(pf_m)} days to reach ENT/ID. Among confirmed NTM, PPD was positive in {pct(ppd_k, ppd_n, 0)} and QuantiFERON in {pct(qft_k, qft_n, 0)}; the two tests disagreed in {pct(pr_d, pr_n, 0)} of paired results. Pathology showed necrotizing granulomas in {pct(nec, pn, 0)} and AFB in {pct(afb, pn, 0)}. Longer delay showed a {strength(rho) if ok(rho) else "NA"} unadjusted correlation with complications (ρ = {rho:.2f}) {"but no association after adjustment" if adj_null else "that persisted after adjustment"} ({adj_txt.split(" (")[0]}).
+
+**Conclusion.** Children with NTM lymphadenitis often see non-specialists first, tuberculosis screening tests perform poorly, and necrotizing granulomas are a more consistent pathologic marker than AFB staining.
+
+---
+
+## Results
+
+### 1. Cohort and presentation
+*Folder: `{F1}` (text only)*
+
+| Measure | Result |
+|---|---|
+| Eligible patients | **{N}** ({g(k1, "n_records")} records; {g(k1, "n_excluded_none")} excluded) |
+| Institutions / countries | {inst if ok(inst) else "report manually"} / {g(k1, "n_countries")} |
+| Years of first presentation | {g(k1, "year_min")}–{g(k1, "year_max")} |
+| Age, median (IQR) | {miqr(g(k1, "age_median"), g(k1, "age_q1"), g(k1, "age_q3"), " years")}; n = {g(k1, "age_n")} |
+| Female | {kn(female_k, sex_n)} |
+| Symptoms before first visit, median (IQR) | {miqr(g(k1, "priorsymp_median"), g(k1, "priorsymp_q1"), g(k1, "priorsymp_q3"), " months")}; n = {g(k1, "priorsymp_n")} |
+| First physician seen | {phys_txt} |
+
+**Imaging:** {g(k1, "imaging_rows")} studies ({im_typed} with modality recorded; {g(k1, "imaging_patients")} patients). {im_txt[:1].upper() + im_txt[1:]}.
+
+### 2. TB screening tests detect NTM poorly
+*Folders: `{F2}`, `{F3}`* — {n_conf} children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
+
+| Test (confirmed NTM) | Positive | 95% CI |
+|---|---|---|
+| PPD | **{kn(ppd_k, ppd_n)}** | {ci(ppd_k, ppd_n)} |
+| QuantiFERON-TB Gold | **{kn(qft_k, qft_n)}** | {ci(qft_k, qft_n)} |
+
+{fig(F2, "fig1_ppd_sensitivity.png", "PPD sensitivity", "PPD positivity among confirmed NTM.")}
+{fig(F3, "fig1_quantiferon_sensitivity.png", "QuantiFERON sensitivity", "QuantiFERON positivity among confirmed NTM.")}
+**PPD and QuantiFERON often disagreed:** among {pr_n} patients with both tests, **{kn(pr_d, pr_n)}** (95% CI {ci(pr_d, pr_n)}) were discordant, {pr_pq} of them PPD+/QFT−; kappa {fnum(pr_kappa)}, McNemar {p_(pr_p)}.
+
+{fig(F2, "fig3_ppd_vs_quantiferon.png", "PPD vs QuantiFERON")}""")
+
+links = [x for x in [link(F2, "fig2_ppd_result_by_confirmation_source.png", "PPD"),
+                     link(F3, "fig2_quantiferon_result_by_confirmation_source.png", "QuantiFERON")] if x]
+if links:
+    w("Results by confirmation source: " + " · ".join(links))
+
+w(f"""
+### 3. Pathology: granulomas common, AFB often absent
+*Folder: `{F4}`* — **{kn(bx_k, n4)}** had a biopsy or excision; {pn} had an analyzable pathology read.
+
+| Finding (n = {pn}) | Result | 95% CI |
+|---|---|---|
+| Necrotizing granulomas | **{kn(nec, pn)}** | {ci(nec, pn)} |
+| AFB positive | **{kn(afb, pn)}** | {ci(afb, pn)} |
+| AFB and/or necrotizing granulomas | **{kn(either, pn)}** | {ci(either, pn)} |
+| AFB positive, lab-confirmed NTM | **{kn(lab_afb, lab_n)}** | {ci(lab_afb, lab_n)} |
+
+AFB was reported in {pct(lab_afb, lab_n)} of lab-confirmed vs {pct(cl_afb, cl_n)} of clinically diagnosed cases ({p_(p_afb)}); necrotizing granulomas: {pct(lab_nec, lab_n)} vs {pct(cl_nec, cl_n)} ({p_(p_nec)}). An unchecked AFB box means "not reported positive", not a proven negative stain.
+
+{fig(F4, "fig0_cohort_flow.png", "Cohort flow", f"From {N} patients to {pn} with a pathology read.")}
+{fig(F4, "fig1_afb_and_necrotizing.png", "AFB and necrotizing granulomas", "Necrotizing granulomas vs AFB, overall and by subgroup.")}
+{fig(F4, "fig2_afb_by_identification_source.png", "AFB by identification source")}
+### 4. Where the disease is
+*Folder: `{F5}`* — Most common pathology-positive sites: {top(tp, "Level", 4)}. {g(k5, "path_any_positive_level_n")} of {g(k5, "path_cohort_n")} had ≥1 positive level.
+
+{fig(F5, "Fig14a_pathology_infected_levels.png", "Pathology-positive levels")}
+At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common sites were {top(te, "Level")}. Nodes were most often {top(ta, "Finding", 2).lower()}; fistula was present in {find(ta, "Finding", "Fistula")}.
+
+{fig(F5, "Fig14c_first_physical_exam_distribution.png", "First exam levels")}{fig(F5, "14d_first_exam_lymph_appear.png", "First exam appearance")}
+### 5. Delay to specialist care
+*Folder: `{F6}`* — Days from first physician visit to first ENT/ID visit; {dly_n} of {N} patients had a valid delay ({N - dly_n if ok(N, dly_n) else "NA"} with missing or contradictory dates were excluded, not imputed).
+
+- Overall delay: median **{miqr(dly_m, dly_q1, dly_q3, " days")}** (patients first seen by ENT = 0).
+- After a **pediatrics/family medicine** visit: median **{fnum(pf_m)} days** (IQR {fnum(pf_q1)}–{fnum(pf_q3)}; n = {pf_n}){f"; after EM/urgent care: {fnum(em['median'])} days" if em is not None else ""}.
+- Symptom onset → specialist: median **{miqr(on_m, on_q1, on_q3, " months")}** (n = {on_n}).
+
+{fig(F6, "Fig16a_delay_distribution.png", "Delay distribution")}{fig(F6, "Fig16c_delay_by_initial_physician.png", "Delay by initial physician")}{fig(F6, "Fig16m_onset_to_specialist_components.png", "Onset to specialist components")}
+**Delay and outcomes (exploratory).**
+- Complications: Spearman **ρ = {rho:.3f}, {p_(rho_p)}** (n = {rho_n}){f"; median delay {fnum(comp['Median_delay_yes_days'])} vs {fnum(comp['Median_delay_no_days'])} days with vs without a complication" if comp is not None else ""}.
+- Adjusted for age and initial ENT: **{adj_txt}**.""")
+if pers is not None:
+    w(f"- Persistent disease: ρ = {pers['Spearman_rho']:.2f}, {p_(pers['Spearman_p'])}.")
+if sc is not None:
+    w(f"- Excluding children first seen by ENT, complications: ρ = {sc['rho']:.2f}, {p_(sc['p_value'])}.")
+w("")
+w(fig(F6, "Fig16f_delay_vs_complications.png", "Delay vs complications"))
+w(fig(F6, "Fig16j_adjusted_complications.png", "Adjusted model"))
+others = [x for x in [link(F6, "Fig16e_delay_vs_persistent_disease.png", "16e persistent disease"),
+                      link(F6, "Fig16g_delay_vs_intervention_failure.png", "16g intervention failure"),
+                      link(F6, "Fig16h_delay_vs_fistula.png", "16h fistula"),
+                      link(F6, "Fig16i_sensitivity_excluding_initial_ENT.png", "16i sensitivity"),
+                      link(F6, "Fig16l_onset_to_specialist_distribution.png", "16l onset distribution"),
+                      link(F6, "Fig16n_onset_to_specialist_by_initial_physician.png", "16n onset by physician")] if x]
+if others:
+    w("Other figures: " + " · ".join(others))
+
+w("\n---\n\n## Abstract number check\n")
+if abs_total:
+    w(f"{abs_match} of {abs_total} abstract numbers match the recomputed values."
+      + (" Differences:\n" if abs_rows else " ✅\n"))
+if abs_rows:
+    w("| Item | Abstract | Recomputed | Status |\n|---|---|---|---|")
+    for r in abs_rows:
+        w("| " + " | ".join(r) + " |")
+
+w(f"""
+## Key definitions
+
+- **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
+- **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
+- **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
+- **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
+- **Outcomes:** recorded at last follow-up; require `followup = 1`.
+- Figure axes are capped at the 95th percentile for readability; all statistics use all data.
+
+---
+
+## Running the code (collaborators with data access)
+
+Python 3.10+.
+
+```
+py -m pip install -r requirements.txt      # Mac: python3 -m pip ...
+py run_all.py                              # REDCap RAW export in data/ first; rebuilds results/ and this README
+py run_all.py --synthetic                  # fake-data test (results_synthetic/, meaningless numbers)
+py scripts\\s02_ppd.py                      # one analysis
+py scripts\\s101_build_readme.py            # rebuild this README only
+```
+
+## Folder layout
+
+```
+run_all.py            runs everything, the abstract check, combines results, rebuilds README.md
+data/                 REDCap export (private, never uploaded)
+scripts/              common.py, tb_tests.py, s01–s06 analyses, s99 abstract check, s100 combine, s101 README
+tests/                synthetic data generator
+results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSVs stay local
+```
+
+## Privacy
+
+Only code, aggregate counts, and figures are uploaded. Record IDs, dates, and free text never appear; `.gitignore` blocks all CSV/Excel files. Some results include small cell counts—confirm public posting is consistent with the study's IRB approval and data-sharing terms.
+""")
+
+text = re.sub(r"\n{3,}", "\n\n", "\n".join(L)).strip() + "\n"
+OUT.write_text(text, encoding="utf-8")
+print(f"README written: {OUT}")
+if missing:
+    print("WARNING - not found (section shows NA or was skipped); run the full analysis first:")
+    for m_ in dict.fromkeys(missing):
+        print("   -", m_)

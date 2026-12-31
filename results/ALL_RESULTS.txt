@@ -1,6 +1,6 @@
 ####################################################################################################
 NTM DIAGNOSTIC ODYSSEY - ALL RESULTS IN ONE FILE
-Combined on 2026-12-30
+Combined on 2026-12-31
 Each section below is an exact copy of one results file. Figures are in results/<section>/figures/.
 ####################################################################################################
 
@@ -64,7 +64,7 @@ Adjusted OR per 30-day delay (95% CI); p      1.00 (0.97-1.03); p=0.941  1.00 (0
 COHORT, DEMOGRAPHICS, PRESENTATION TIMING AND IMAGING USE
 Figures reproduced: none (text results only)
 Produced by: scripts/s01_cohort_presentation_imaging.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
@@ -164,7 +164,7 @@ Chest radiograph      149                        15.1                120
 DOES PPD DETECT NTM? PPD SENSITIVITY AND PPD VS QUANTIFERON AGREEMENT
 Figures reproduced: fig1_ppd_sensitivity, fig2_ppd_result_by_confirmation_source, fig3_ppd_vs_quantiferon
 Produced by: scripts/s02_ppd.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
@@ -291,7 +291,7 @@ Small paired counts: interpret kappa and McNemar cautiously.
 DOES QUANTIFERON-TB GOLD DETECT NTM? QUANTIFERON SENSITIVITY
 Figures reproduced: fig1_quantiferon_sensitivity, fig2_quantiferon_result_by_confirmation_source
 Produced by: scripts/s03_quantiferon.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
@@ -389,7 +389,7 @@ PPD vs QuantiFERON agreement: see results/02_ppd/results.txt
 AFB STAINING AND NECROTIZING GRANULOMAS ON PATHOLOGY (ALL NTM PATIENTS)
 Figures reproduced: fig0_cohort_flow, fig1_afb_and_necrotizing, fig2_afb_by_identification_source
 Produced by: scripts/s04_afb_pathology.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
@@ -497,7 +497,7 @@ patients managed without tissue. Clinical/other patients have no lab confirmatio
 LYMPH NODE LEVELS: PATHOLOGY-POSITIVE LEVELS AND EARLIEST PHYSICAL EXAM
 Figures reproduced: Fig14a_pathology_infected_levels, Fig14c_first_physical_exam_distribution, 14d_first_exam_lymph_appear
 Produced by: scripts/s05_lymph_node_distribution.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
@@ -601,7 +601,7 @@ Violaceous skin discoloration        60          414     14.5        11.2       
 DELAY TO SPECIALIST (ENT/ID) CARE AND ITS ASSOCIATION WITH OUTCOMES
 Figures reproduced: Fig16a, Fig16c, Fig16e, Fig16f, Fig16g, Fig16h, Fig16i, Fig16j (adjusted model cited in abstract), Fig16l, Fig16m, Fig16n
 Produced by: scripts/s06_delay_to_specialist.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE

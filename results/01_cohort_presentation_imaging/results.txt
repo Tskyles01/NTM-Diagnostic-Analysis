@@ -2,7 +2,7 @@
 COHORT, DEMOGRAPHICS, PRESENTATION TIMING AND IMAGING USE
 Figures reproduced: none (text results only)
 Produced by: scripts/s01_cohort_presentation_imaging.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-30
+Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
 ====================================================================================================
 
 HOW TO READ THIS FILE
