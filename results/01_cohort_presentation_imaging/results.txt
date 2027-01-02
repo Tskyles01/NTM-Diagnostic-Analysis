@@ -2,29 +2,30 @@
 COHORT, DEMOGRAPHICS, PRESENTATION TIMING AND IMAGING USE
 Figures reproduced: none (text results only)
 Produced by: scripts/s01_cohort_presentation_imaging.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  COHORT
-    Eligible = every patient (one non-repeating row each) EXCEPT patients with the inclusion criterion
-               "None of the above" checked (inclusion_criteria___10 = 1). Same rule in every script.
-  DEMOGRAPHICS
-    Age = age (auto-calculated age at presentation, years). Sex = sex (F / M); % female uses patients with sex recorded.
-    Country = country (country of residence). Institution = redcap_data_access_group, IF the export contains it
-    (otherwise the number of institutions must be reported from the study records).
-    Study years = calendar years of physpresent_dt (date of initial presentation to any physician).
-  PRESENTATION
-    Symptom duration before initial presentation = priorsymp (months, entered by the abstractor; not from dates).
-    Initial physician = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
-  IMAGING
-    One imaging study = one row of the repeating 'imaging' instrument belonging to an eligible patient.
-    Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Percentages use studies with a recorded modality.
+ COHORT
+   Eligible = every patient (one non-repeating row each) EXCEPT patients with the inclusion criterion
+              "None of the above" checked (inclusion_criteria___10 = 1). Same rule in every script.
+ DEMOGRAPHICS
+   Age = age (auto-calculated age at presentation, years). Sex = sex (F / M); % female uses patients with sex recorded.
+   Country = country (country of residence). Institution = redcap_data_access_group, IF the export contains it
+   (otherwise the number of institutions must be reported from the study records).
+   Study years = calendar years of physpresent_dt (date of initial presentation to any physician).
+ PRESENTATION
+   Symptom duration before initial presentation = priorsymp (months, entered by the abstractor; not from dates).
+   Initial physician = phys (1 ENT, 2 General surgery, 3 OMFS, 4 Pediatrics/Family Medicine, 5 EM/Urgent Care, 10 Other).
+ IMAGING
+   One imaging study = one row of the repeating 'imaging' instrument belonging to an eligible patient.
+   Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Percentages use studies with a recorded modality.
 
 ====================================================================================================
 RESULTS

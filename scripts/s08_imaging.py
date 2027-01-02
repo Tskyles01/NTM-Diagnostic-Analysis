@@ -31,24 +31,31 @@ PART 4  IMAGING vs PATHOLOGY, EXAM AND SPECIES (fig6; text tables)
   First exam: earliest physical exam (same rule as 05); skin signs = erythematous, fistula or violaceous
   (lymph_appear___6/7/8); denominator = earliest exams with any lymph_appear response.
   Species: MAC vs non-MAC using the rules of 07_ntm_species (patients with a named species only).
-  Agreement = 2x2 table, % agreement, Fisher exact p. Exploratory.
+  Reported: 2x2 counts, % agreement and Cohen's kappa (descriptive), plus the STANDARD association test
+  (Fisher exact p, conditional OR with exact 95% CI). Holm family = the 5 comparisons in fig6. Exploratory.
 PART 5  IMAGING FEATURES vs OUTCOMES (fig7)
   Outcomes at last follow-up, require followup = 1 (same rules as 06): any complication (comp___1-5),
   fistula complication (comp___2), persistent/recurrent disease (persistent_disease).
   Features = patient-level any-study features above plus US calcifications (im_us___7) and CT ring
-  enhancement (im_ct___3). Unadjusted, exploratory; Fisher exact p.
+  enhancement (im_ct___3). Standard test: Fisher exact p, conditional OR (exact 95% CI).
+  Holm family = the 5 features tested against ONE outcome (3 families). Unadjusted, exploratory.
 PART 6  LESION SIZE (fig8)
   Size = lesion_dim1 (largest dimension, cm; US only by branching logic) from the patient's FIRST US with a
   size recorded (earliest im_dt, then instance). Values are not altered; sizes > 10 cm are counted and flagged.
   Size vs months of symptoms before presentation (priorsymp): Spearman. Size vs complete excision (any
-  int_type 4), MAC vs non-MAC, and outcomes: Mann-Whitney. Exploratory.
+  int_type 4), MAC vs non-MAC, and outcomes: Mann-Whitney (difference in medians). Holm family = the
+  Spearman test plus the 5 Mann-Whitney tests in fig8 (6 tests). Exploratory.
+STATISTICS (all parts): the same functions from common.py are used for every comparison, so every table and
+  figure shows n with/without, effect size, p and Holm p in the same format. Holm correction is applied only
+  within each analysis family named above, never across parts or scripts.
 NOT ANALYSED: radiologist free text (im_radread) - would need a validated text classifier.
 """
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.stats import fisher_exact, mannwhitneyu, spearmanr
-from common import Report, load_raw, require, eligible_patients, num, cp_ci, fmt, miqr_txt, median_iqr, pstr, fnum
+from common import (Report, load_raw, require, eligible_patients, num, cp_ci, fmt, miqr_txt, median_iqr, fnum,
+                    p_label, agreement, compare_binary, compare_continuous, compare_spearman, add_holm,
+                    stat_annotation, stats_footer, format_stats_table)
 from s07_ntm_species import classify as classify_species
 
 MOD = {1: "Ultrasound", 2: "CT", 3: "MRI", 4: "Chest radiograph"}
@@ -67,11 +74,20 @@ def checked(df, cols):
     return df[cols].apply(pd.to_numeric, errors="coerce").eq(1)
 
 
-def pfisher(a, b):
-    """Fisher exact p for two boolean Series (index-aligned, no missing)."""
-    t = [[int((a & b).sum()), int((a & ~b).sum())], [int((~a & b).sum()), int((~a & ~b).sum())]]
-    p = fisher_exact(t)[1] if min(sum(t[0]), sum(t[1]), t[0][0] + t[1][0], t[0][1] + t[1][1]) > 0 else np.nan
-    return t, p
+def with_without_panel(ax, s, labels, xmax, xlabel, title):
+    """Standard with-vs-without bar panel used by fig6, fig7 and fig8 (same colours, layout and annotation)."""
+    y = np.arange(len(s)); h = .38
+    w = s["With: %"] if "With: %" in s else s["With: median"]
+    wo = s["Without: %"] if "Without: %" in s else s["Without: median"]
+    ax.barh(y - h / 2, w, h, color="#c05621")
+    ax.barh(y + h / 2, wo, h, color="#a0aec0")
+    top = w.combine(wo, max).fillna(0)
+    for i in range(len(s)):
+        ax.text(top.iloc[i] + xmax * .02, i, stat_annotation(s.iloc[i]), va="center", fontsize=6.5)
+    ax.set_yticks(y, labels, fontsize=8); ax.invert_yaxis()
+    ax.set_xlim(0, xmax * 2.0)
+    ax.set_xticks([t for t in ax.get_xticks() if 0 <= t <= xmax * 1.001])
+    ax.set_xlabel(xlabel); ax.set_title(title, fontsize=10)
 
 
 def finding_table(studies, boxes):
@@ -355,26 +371,26 @@ def main():
     for f_lab, o_lab, oser, oset in comps:
         both = sorted(ev[f_lab] & oset)
         a = fx.loc[both, f_lab].astype(bool); b = oser.reindex(both).fillna(False).astype(bool)
-        t, p = pfisher(a, b)
-        n = len(both)
-        agr.append({"Imaging feature": f_lab, "Compared with": o_lab, "n": n,
-                    "Both +": t[0][0], "Imaging + only": t[0][1], "Imaging - / other +": t[1][0], "Both -": t[1][1],
-                    "% of other+ with imaging+": 100 * t[0][0] / (t[0][0] + t[1][0]) if (t[0][0] + t[1][0]) else np.nan,
-                    "% agreement": 100 * (t[0][0] + t[1][1]) / n if n else np.nan, "Fisher p": p})
-    agr = pd.DataFrame(agr)
-    R.table(agr.round(3)); R.table_csv(agr, "imaging_vs_pathology_exam_species")
-    R("'Imaging -' = finding not reported on a study with findings recorded; small species groups: interpret cautiously.")
+        r = compare_binary(a, b)
+        ag = agreement(np.array([[int((~a & ~b).sum()), int((~a & b).sum())], [int((a & ~b).sum()), int((a & b).sum())]]))
+        agr.append({"Family": "fig6", "Imaging feature": f_lab, "Compared with": o_lab, **r,
+                    "% agreement": 100 * ag["percent_agreement"] if "percent_agreement" in ag else np.nan,
+                    "Cohen kappa": ag.get("cohen_kappa", np.nan)})
+    agr = add_holm(pd.DataFrame(agr), "Family")
+    R("With / Without = % with the comparator positive when the imaging finding is present / not reported.")
+    R(f"Holm family = these {int(agr['Tests in family'].iloc[0])} comparisons.")
+    show = format_stats_table(agr).drop(columns=["Family"])
+    show["% agreement"] = agr["% agreement"].round(1).values
+    show["Cohen kappa"] = agr["Cohen kappa"].round(2).values
+    R.table(show); R.table_csv(agr, "imaging_vs_pathology_exam_species")
+    R("'Not reported' = finding not reported on a study with findings recorded; small species groups: interpret cautiously.")
 
-    fig, ax = plt.subplots(figsize=(10, 4.6))
-    labs = [f"{r['Imaging feature'].split(' (')[0]} vs\n{r['Compared with']}" for _, r in agr.iterrows()]
-    y = np.arange(len(agr))
-    ax.barh(y, agr["% agreement"], color="#4C72B0")
-    for i, r in agr.iterrows():
-        ax.text(r["% agreement"] + 1, i, f"n={r.n}; p={fnum(r['Fisher p'], 3) if pd.notna(r['Fisher p']) else 'NA'}",
-                va="center", fontsize=8)
-    ax.set_yticks(y, labs, fontsize=8); ax.invert_yaxis(); ax.set_xlim(0, 115)
-    ax.set_xlabel("% agreement (both positive or both negative)")
-    ax.set_title("Imaging findings vs pathology, first exam and species (exploratory)")
+    fig, ax = plt.subplots(figsize=(13, 4.8))
+    labs = [f"{r['Imaging feature'].split(' (')[0]} ->\n{r['Compared with']}" for _, r in agr.iterrows()]
+    with_without_panel(ax, agr.reset_index(drop=True), labs, 100, "% with comparator positive",
+                       "Imaging findings vs pathology, first exam and species (exploratory)")
+    ax.legend(["Imaging finding present", "Imaging finding not reported"], fontsize=8, loc="lower right")
+    stats_footer(fig, f"Holm family = the {int(agr['Tests in family'].iloc[0])} comparisons in this figure.")
     R.save_fig(fig, "fig6_imaging_vs_pathology_exam.png")
 
     # ================================================================ PART 5
@@ -390,29 +406,21 @@ def main():
         for o in outc.columns:
             pts = [p for p in ev[f_lab] if p in outc.index and outc.at[p, o] in (0, 1)]
             a = fx.loc[pts, f_lab].astype(bool); b = outc.loc[pts, o].eq(1)
-            t, p = pfisher(a, b)
-            orow.append({"Feature": f_lab, "Outcome": o, "n": len(pts),
-                         "With feature: n": t[0][0] + t[0][1], "With feature: % outcome":
-                             100 * t[0][0] / (t[0][0] + t[0][1]) if (t[0][0] + t[0][1]) else np.nan,
-                         "Without: n": t[1][0] + t[1][1], "Without: % outcome":
-                             100 * t[1][0] / (t[1][0] + t[1][1]) if (t[1][0] + t[1][1]) else np.nan,
-                         "Fisher p": p})
-    ot = pd.DataFrame(orow)
-    R.table(ot.round(3)); R.table_csv(ot, "imaging_features_vs_outcomes")
+            orow.append({"Outcome": o, "Feature": f_lab, **compare_binary(a, b)})
+    ot = add_holm(pd.DataFrame(orow), "Outcome")
+    for o in outc.columns:
+        s_ = ot[ot.Outcome == o]
+        R(f"\n{o} (Holm family = {int(s_['Tests in family'].iloc[0])} features):")
+        R.table(format_stats_table(s_).drop(columns=["Outcome"]))
+    R.table_csv(ot, "imaging_features_vs_outcomes")
 
-    fig, axes = plt.subplots(1, len(outc.columns), figsize=(16, 5), sharey=True)
+    fig, axes = plt.subplots(1, len(outc.columns), figsize=(22, 5.2))
     for ax, o in zip(axes, outc.columns):
-        s = ot[ot.Outcome == o].reset_index(drop=True)
-        y = np.arange(len(s)); h = 0.38
-        ax.barh(y - h / 2, s["With feature: % outcome"], h, color="#c05621", label="Feature present")
-        ax.barh(y + h / 2, s["Without: % outcome"], h, color="#a0aec0", label="Not reported")
-        for i, r in s.iterrows():
-            ax.text(max(r["With feature: % outcome"], r["Without: % outcome"]) + 1, i,
-                    f"p={fnum(r['Fisher p'], 3) if pd.notna(r['Fisher p']) else 'NA'}", va="center", fontsize=7)
-        ax.set_yticks(y, [x.split(" (")[0] for x in s.Feature], fontsize=8); ax.invert_yaxis()
-        ax.set_xlim(0, 100); ax.set_xlabel(f"% with {o.lower()}"); ax.set_title(o, fontsize=10)
-    axes[0].legend(fontsize=8)
+        s_ = ot[ot.Outcome == o].reset_index(drop=True)
+        with_without_panel(ax, s_, [x.split(" (")[0] for x in s_.Feature], 100, f"% with {o.lower()}", o)
+    axes[0].legend(["Feature present", "Not reported"], fontsize=8, loc="lower right")
     fig.suptitle("Imaging features vs outcomes at last follow-up (unadjusted, exploratory)")
+    stats_footer(fig, "Holm family = the 5 features tested against each outcome (one family per panel).")
     R.save_fig(fig, "fig7_features_vs_outcomes.png")
 
     # ================================================================ PART 6
@@ -426,24 +434,26 @@ def main():
     m = median_iqr(size); R.key("size_n", m["n"]); R.key("size_median", m["median"])
     ps = num(base.priorsymp).reindex(size.index)
     dd = pd.concat([size, ps], axis=1, keys=["size", "ps"]).dropna()
-    rho, p_size = spearmanr(dd["size"], dd.ps) if len(dd) > 2 else (np.nan, np.nan)
-    R(f"Size vs months of symptoms before presentation: Spearman rho={fnum(rho, 3)}, {pstr(p_size)}, n={len(dd)}")
     exc = iv[num(iv.int_type).eq(4)].record_id.unique()
-    cmp_rows = []
+    rows6 = [{"Family": "fig8", "Comparison": "Size vs months of symptoms before presentation",
+              "Group A": "", "Group B": "", **compare_spearman(dd["size"], dd.ps)}]
     groups = [("Complete excision (any)", pd.Series(size.index.isin(exc), index=size.index), "Yes", "No"),
               ("Species", is_mac.reindex(size.index), "MAC", "Other named species")]
     for o in outc.columns:
         groups.append((o, outc[o].reindex(size.index).map({1.0: True, 0.0: False}), "Yes", "No"))
     for lab, gser, yl, nl in groups:
         gser = gser.dropna().astype(bool)
-        a, b = size[gser[gser].index], size[gser[~gser].index]
-        p = mannwhitneyu(a, b).pvalue if len(a) and len(b) else np.nan
-        cmp_rows.append({"Comparison": lab, f"Group A": yl, "A: n": len(a), "A: median cm": a.median(),
-                         "Group B": nl, "B: n": len(b), "B: median cm": b.median(), "Mann-Whitney p": p})
-    st = pd.DataFrame(cmp_rows)
-    R.table(st.round(3)); R.table_csv(st, "lesion_size_comparisons")
+        rows6.append({"Family": "fig8", "Comparison": lab, "Group A": yl, "Group B": nl,
+                      **compare_continuous(size[gser[gser].index], size[gser[~gser].index])})
+    st = add_holm(pd.DataFrame(rows6), "Family")
+    sp = st.iloc[0]
+    mw = st.iloc[1:].reset_index(drop=True)
+    R(f"Holm family = these {int(st['Tests in family'].iloc[0])} tests (Spearman + Mann-Whitney).")
+    R(f"Size vs months of symptoms: rho={fnum(sp.rho, 3)}; {p_label(sp.p)}; {p_label(sp['Holm p'], 'Holm p')}; n={int(sp.n)}")
+    R.table(format_stats_table(mw).drop(columns=["Family", "rho"], errors="ignore"))
+    R.table_csv(st, "lesion_size_comparisons")
 
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.6))
+    fig, axes = plt.subplots(1, 3, figsize=(22, 5))
     cap = float(np.nanpercentile(size, 99)) if len(size) else 1
     axes[0].hist(size[size <= cap], bins=20, color="#4C72B0", edgecolor="white")
     axes[0].axvline(size.median(), color="black", ls="--", lw=1)
@@ -452,16 +462,13 @@ def main():
                       f"{int((size > cap).sum())} values > {cap:.1f} cm not drawn")
     axes[1].scatter(dd.ps, dd["size"], s=12, alpha=.5, color="#4C72B0")
     axes[1].set(xlabel="Months of symptoms before presentation", ylabel="Size (cm)",
-                title=f"Size vs symptom duration\nSpearman rho={fnum(rho, 2)}, {pstr(p_size)}, n={len(dd)}")
-    bx = st.dropna(subset=["A: median cm", "B: median cm"]).reset_index(drop=True)
-    y = np.arange(len(bx)); h = .38
-    axes[2].barh(y - h / 2, bx["A: median cm"], h, color="#c05621", label="Group A (yes / MAC)")
-    axes[2].barh(y + h / 2, bx["B: median cm"], h, color="#a0aec0", label="Group B (no / other)")
-    for i, r in bx.iterrows():
-        axes[2].text(max(r["A: median cm"], r["B: median cm"]) + .1, i,
-                     f"n={r['A: n']}/{r['B: n']}; p={fnum(r['Mann-Whitney p'], 3)}", va="center", fontsize=7)
-    axes[2].set_yticks(y, bx.Comparison, fontsize=8); axes[2].invert_yaxis()
-    axes[2].set_xlabel("Median size (cm)"); axes[2].set_xlim(0, float(np.nanmax(bx[["A: median cm", "B: median cm"]].values)) * 1.6 if len(bx) else 1); axes[2].legend(fontsize=7, loc="lower right"); axes[2].set_title("Median size by group")
+                title=f"Size vs symptom duration\n{stat_annotation(sp)}")
+    bx = mw.dropna(subset=["With: median", "Without: median"]).reset_index(drop=True)
+    xmax = float(np.nanmax(bx[["With: median", "Without: median"]].values)) if len(bx) else 1
+    with_without_panel(axes[2], bx, [f"{c}\n({a} vs {b})" for c, a, b in zip(bx.Comparison, bx["Group A"], bx["Group B"])],
+                       xmax, "Median size (cm)", "Median size by group")
+    axes[2].legend(["Group A", "Group B"], fontsize=7, loc="lower right")
+    stats_footer(fig, f"Holm family = the {int(st['Tests in family'].iloc[0])} tests in this figure.")
     R.save_fig(fig, "fig8_lesion_size.png")
 
     R.key("n_eligible", len(ids)); R.key("imaging_studies", len(im)); R.key("imaged_patients", len(pts_img))

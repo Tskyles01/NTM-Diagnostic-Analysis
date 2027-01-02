@@ -2,33 +2,34 @@
 DOES PPD DETECT NTM? PPD SENSITIVITY AND PPD VS QUANTIFERON AGREEMENT
 Figures reproduced: fig1_ppd_sensitivity, fig2_ppd_result_by_confirmation_source, fig3_ppd_vs_quantiferon
 Produced by: scripts/s02_ppd.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  Ported from original script 02_ppd_diagnosis.py (same logic).
-  QUESTION
-    How often is the PPD (tuberculin skin test) positive in children with microbiologically confirmed NTM,
-    and how often do PPD and QuantiFERON-TB Gold disagree?
-  PATIENTS
-    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
-  MICROBIOLOGICALLY CONFIRMED NTM
-    "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
-    OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (any repeating instance).
-    PCR text = positive if it names an NTM (mycobacter, MAC, avium, intracellulare, haemophilum, chelonae,
-    abscessus, fortuitum, szulgai, atypical); negative if it starts with "No"/"Negative"; "Not reported" = no
-    result; anything else = unclassified (listed in results/patient_level, never in this file).
-  PPD RESULT
-    ppd: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never counted negative).
-  SENSITIVITY = PPD positive / (PPD positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
-  PPD vs QUANTIFERON (paired testing) = patients with BOTH tests positive or negative.
-    Discordant = PPD+/QFT- or PPD-/QFT+. Exact McNemar test; Cohen's kappa (normal-approximation CI).
-    The abstract's "paired testing" figure uses ALL eligible patients with both tests.
+ Ported from original script 02_ppd_diagnosis.py (same logic).
+ QUESTION
+   How often is the PPD (tuberculin skin test) positive in children with microbiologically confirmed NTM,
+   and how often do PPD and QuantiFERON-TB Gold disagree?
+ PATIENTS
+   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+ MICROBIOLOGICALLY CONFIRMED NTM
+   "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
+   OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (any repeating instance).
+   PCR text = positive if it names an NTM (mycobacter, MAC, avium, intracellulare, haemophilum, chelonae,
+   abscessus, fortuitum, szulgai, atypical); negative if it starts with "No"/"Negative"; "Not reported" = no
+   result; anything else = unclassified (listed in results/patient_level, never in this file).
+ PPD RESULT
+   ppd: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never counted negative).
+ SENSITIVITY = PPD positive / (PPD positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
+ PPD vs QUANTIFERON (paired testing) = patients with BOTH tests positive or negative.
+   Discordant = PPD+/QFT- or PPD-/QFT+. Exact McNemar test; Cohen's kappa (normal-approximation CI).
+   The abstract's "paired testing" figure uses ALL eligible patients with both tests.
 
 ====================================================================================================
 RESULTS
@@ -41,30 +42,30 @@ COHORT FLOW
                   Patients in export (one row each) 446
   Excluded: "None of the above" inclusion criterion   4
                        Patients analyzed (eligible) 442
-  Confirmed NTM (culture criterion OR positive PCR)  91
-                             Culture criterion only  56
+  Confirmed NTM (culture criterion OR positive PCR)  92
+                             Culture criterion only  57
            PCR only (culture criterion not checked)  23
                                       Culture + PCR  12
-           Confirmed NTM with PPD positive/negative  46
+           Confirmed NTM with PPD positive/negative  47
         Confirmed NTM with PPD not obtained / blank  45
 
 ----------------------------------------------------------------------------------------------------
 SENSITIVITY OF PPD AMONG MICROBIOLOGICALLY CONFIRMED NTM (fig1_ppd_sensitivity.png)
 ----------------------------------------------------------------------------------------------------
-PPD positive among confirmed NTM with a PPD result: 23/46 (50.0%; exact 95% CI 34.9-65.1)
+PPD positive among confirmed NTM with a PPD result: 24/47 (51.1%; exact 95% CI 36.1-65.9)
 
 By how NTM was confirmed:
        source  n  positive  sensitivity_pct  ci_low  ci_high
- Culture only 27        14             51.9    31.9     71.3
+ Culture only 28        15             53.6    33.9     72.5
      PCR only 13         7             53.8    25.1     80.8
 Culture + PCR  6         2             33.3     4.3     77.7
 
 ----------------------------------------------------------------------------------------------------
 EXPLORATORY: 'SPECIFICITY' / PPV / NPV (comparison group is NOT proven NTM-negative)
 ----------------------------------------------------------------------------------------------------
-TP=23 FN=23 FP=42 TN=59
-Specificity 59/101 (58.4%; exact 95% CI 48.2-68.1)
-PPV 35.4%
+TP=24 FN=23 FP=41 TN=59
+Specificity 59/100 (59.0%; exact 95% CI 48.7-68.7)
+PPV 36.9%
 NPV 72.0%
 CAUTION: comparison group = eligible patients NOT culture/PCR-confirmed. They met other inclusion
 criteria (most probably have NTM), so these values are not true specificity. Do not report as such.
@@ -73,15 +74,15 @@ criteria (most probably have NTM), so these values are not true specificity. Do 
 PPD POSITIVITY AMONG ALL ELIGIBLE NTM PATIENTS (incl. clinically diagnosed; text only)
 ----------------------------------------------------------------------------------------------------
 All eligible NTM: PPD positive 65/147 (44.2%; exact 95% CI 36.0-52.6); tested pos/neg 147 of 442
-Lab-confirmed (culture and/or PCR): PPD positive 23/46 (50.0%; exact 95% CI 34.9-65.1); tested pos/neg 46 of 91
-Clinical / other (no culture, no PCR): PPD positive 42/101 (41.6%; exact 95% CI 31.9-51.8); tested pos/neg 101 of 351
-Lab-confirmed vs clinical/other positivity: Fisher exact p=0.374
+Lab-confirmed (culture and/or PCR): PPD positive 24/47 (51.1%; exact 95% CI 36.1-65.9); tested pos/neg 47 of 92
+Clinical / other (no culture, no PCR): PPD positive 41/100 (41.0%; exact 95% CI 31.3-51.3); tested pos/neg 100 of 350
+Lab-confirmed vs clinical/other positivity: Fisher exact p=0.288
 
 PPD status (not obtained and blank are NOT counted as negative):
                                 Group  positive  negative  not obtained  blank
                      All eligible NTM        65        82           147    148
-   Lab-confirmed (culture and/or PCR)        23        23            37      8
-Clinical / other (no culture, no PCR)        42        59           110    140
+   Lab-confirmed (culture and/or PCR)        24        23            37      8
+Clinical / other (no culture, no PCR)        41        59           110    140
 
 PCR free-text entries classified: 72 (unclassified: 0). Review them in results/patient_level/ (not uploaded).
 [figure saved: figures/fig1_ppd_sensitivity.png]
@@ -89,9 +90,9 @@ PCR free-text entries classified: 72 (unclassified: 0). Review them in results/p
 PPD result by NTM confirmation source (counts shown in fig2_ppd_result_by_confirmation_source.png):
 Confirmation source  negative  positive
       Culture + PCR         4         2
-       Culture only        13        14
+       Culture only        13        15
            PCR only         6         7
-            Neither        59        42
+            Neither        59        41
 [figure saved: figures/fig2_ppd_result_by_confirmation_source.png]
 
 ----------------------------------------------------------------------------------------------------

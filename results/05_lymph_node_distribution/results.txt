@@ -2,32 +2,33 @@
 LYMPH NODE LEVELS: PATHOLOGY-POSITIVE LEVELS AND EARLIEST PHYSICAL EXAM
 Figures reproduced: Fig14a_pathology_infected_levels, Fig14c_first_physical_exam_distribution, 14d_first_exam_lymph_appear
 Produced by: scripts/s05_lymph_node_distribution.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  Ported from original script 14_lymph_node_analysis.py (pathology distribution + earliest physical exam only).
-  PATIENTS
-    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
-    A checked box = 1; blanks are missing, not negative. No patient-level symptom is assigned to a particular node.
-  PATHOLOGY (Fig14a)
-    Across ALL intervention instances, a level counts once per patient if any instance has that finding.
-    Pathology cohort = eligible patients with ANY pathology finding box checked at ANY level
-    (codes 1-7 and 9 = benign; the 'oth' specimen uses code 8 for benign).
-    Infected level = necrotizing granulomas (code 1) OR AFB+ (code 4) at that level.
-    Levels: Ia Ib IIa IIb III IV Va Vb VI, parotid, parapharyngeal, submandibular gland, other specimen.
-    NOTE: this cohort is any pathology read on any intervention; 04_afb_pathology additionally requires
-    int_type 3/4 and a biop_loc box, so the two denominators can differ.
-  EARLIEST PHYSICAL EXAM (Fig14c, 14d_first_exam_lymph_appear)
-    One exam per patient = earliest pe_dt, then lowest repeat instance, then file order (missing dates last).
-    Node-level denominator = patients whose earliest exam has any lymph___* response.
-    Exam level V is undivided; exam level 6 is PAROTID (not cervical level VI); 7 parapharyngeal; 8 retropharyngeal.
-    Appearance denominator = earliest exams with any lymph_appear___* response.
+ Ported from original script 14_lymph_node_analysis.py (pathology distribution + earliest physical exam only).
+ PATIENTS
+   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+   A checked box = 1; blanks are missing, not negative. No patient-level symptom is assigned to a particular node.
+ PATHOLOGY (Fig14a)
+   Across ALL intervention instances, a level counts once per patient if any instance has that finding.
+   Pathology cohort = eligible patients with ANY pathology finding box checked at ANY level
+   (codes 1-7 and 9 = benign; the 'oth' specimen uses code 8 for benign).
+   Infected level = necrotizing granulomas (code 1) OR AFB+ (code 4) at that level.
+   Levels: Ia Ib IIa IIb III IV Va Vb VI, parotid, parapharyngeal, submandibular gland, other specimen.
+   NOTE: this cohort is any pathology read on any intervention; 04_afb_pathology additionally requires
+   int_type 3/4 and a biop_loc box, so the two denominators can differ.
+ EARLIEST PHYSICAL EXAM (Fig14c, 14d_first_exam_lymph_appear)
+   One exam per patient = earliest pe_dt, then lowest repeat instance, then file order (missing dates last).
+   Node-level denominator = patients whose earliest exam has any lymph___* response.
+   Exam level V is undivided; exam level 6 is PAROTID (not cervical level VI); 7 parapharyngeal; 8 retropharyngeal.
+   Appearance denominator = earliest exams with any lymph_appear___* response.
 
 ====================================================================================================
 RESULTS
@@ -77,7 +78,7 @@ Eligible patients with >=1 physical exam: 414; earliest exam has node data: 414;
           Level III                 26          414      6.3         4.1          9.1
            Level IV                  7          414      1.7         0.7          3.5
 Level V (undivided)                 22          414      5.3         3.4          7.9
-            Parotid                 63          414     15.2        11.9         19.0
+            Parotid                 64          414     15.5        12.1         19.3
      Parapharyngeal                  2          414      0.5         0.1          1.7
     Retropharyngeal                  2          414      0.5         0.1          1.7
 [figure saved: figures/Fig14c_first_physical_exam_distribution.png]
@@ -87,11 +88,11 @@ EARLIEST PHYSICAL EXAM: NODE APPEARANCE (14d_first_exam_lymph_appear; n=414)
 ----------------------------------------------------------------------------------------------------
                       Finding  Patients  Denominator  Percent  95% CI low  95% CI high
                     Nontender       210          414     50.7        45.8         55.6
-                       Tender        76          414     18.4        14.7         22.4
+                       Tender        77          414     18.6        15.0         22.7
                     Fluctuant        26          414      6.3         4.1          9.1
                          Soft        45          414     10.9         8.0         14.3
                          Firm       114          414     27.5        23.3         32.1
-                 Erythematous        90          414     21.7        17.9         26.0
+                 Erythematous        91          414     22.0        18.1         26.3
                       Fistula        26          414      6.3         4.1          9.1
-Violaceous skin discoloration        60          414     14.5        11.2         18.3
+Violaceous skin discoloration        61          414     14.7        11.5         18.5
 [figure saved: figures/14d_first_exam_lymph_appear.png]

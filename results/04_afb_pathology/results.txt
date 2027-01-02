@@ -2,35 +2,36 @@
 AFB STAINING AND NECROTIZING GRANULOMAS ON PATHOLOGY (ALL NTM PATIENTS)
 Figures reproduced: fig0_cohort_flow, fig1_afb_and_necrotizing, fig2_afb_by_identification_source
 Produced by: scripts/s04_afb_pathology.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  Ported from original script 04_afb_stain_all_ntm.py (same logic).
-  QUESTION
-    How often does pathology show AFB and/or necrotizing granulomas in children with NTM?
-  POPULATION
-    ALL eligible patients (everyone except "None of the above", inclusion_criteria___10 = 1).
-    Culture/PCR confirmation is NOT required. Lab-confirmed (culture criterion inclusion_criteria___1 and/or a
-    positive NTM result in biop_pcr_results on an intervention instance) vs clinical/other is a subgroup only.
-  BIOPSY OR EXCISION = >= 1 intervention instance with int_type 3 or 4.
-    NOTE: int_type 3 includes I&D, I&C, FNA, incisional/excisional/core biopsy and selective neck dissection;
-    int_type 4 = complete excision. So this count is "any tissue procedure", not only diagnostic biopsy.
-  PATHOLOGY READ AVAILABLE = an intervention instance with int_type 3 or 4 AND any biop_loc___* = 1 AND at least
-    one biop_pathread_*___* box checked. Patients are counted once (any qualifying instance).
-  AFB+ = any biop_pathread_<level>___4 = 1. Necrotizing granulomas = any biop_pathread_<level>___1 = 1
-    (levels: lvl1a lvl1b lvl2a lvl2b lvl3 lvl4 lvl5a lvl5b lvl6 pot pph smg oth).
-    An unchecked AFB box means AFB was not reported positive; it does not prove a negative stain.
-    Because the population includes patients without lab confirmation, the overall AFB figure is
-    "% AFB positive", not true sensitivity; sensitivity applies to the lab-confirmed subgroup only.
-  AFB vs CULTURE (text only): culture positive = culture criterion checked; culture negative = criterion not
-    checked AND biop_mbculture = 1 on a biopsy/excision; otherwise unknown. In the clinical/other subgroup
-    everyone with known culture is culture-negative by definition, so rely on the lab-confirmed row.
+ Ported from original script 04_afb_stain_all_ntm.py (same logic).
+ QUESTION
+   How often does pathology show AFB and/or necrotizing granulomas in children with NTM?
+ POPULATION
+   ALL eligible patients (everyone except "None of the above", inclusion_criteria___10 = 1).
+   Culture/PCR confirmation is NOT required. Lab-confirmed (culture criterion inclusion_criteria___1 and/or a
+   positive NTM result in biop_pcr_results on an intervention instance) vs clinical/other is a subgroup only.
+ BIOPSY OR EXCISION = >= 1 intervention instance with int_type 3 or 4.
+   NOTE: int_type 3 includes I&D, I&C, FNA, incisional/excisional/core biopsy and selective neck dissection;
+   int_type 4 = complete excision. So this count is "any tissue procedure", not only diagnostic biopsy.
+ PATHOLOGY READ AVAILABLE = an intervention instance with int_type 3 or 4 AND any biop_loc___* = 1 AND at least
+   one biop_pathread_*___* box checked. Patients are counted once (any qualifying instance).
+ AFB+ = any biop_pathread_<level>___4 = 1. Necrotizing granulomas = any biop_pathread_<level>___1 = 1
+   (levels: lvl1a lvl1b lvl2a lvl2b lvl3 lvl4 lvl5a lvl5b lvl6 pot pph smg oth).
+   An unchecked AFB box means AFB was not reported positive; it does not prove a negative stain.
+   Because the population includes patients without lab confirmation, the overall AFB figure is
+   "% AFB positive", not true sensitivity; sensitivity applies to the lab-confirmed subgroup only.
+ AFB vs CULTURE (text only): culture positive = culture criterion checked; culture negative = criterion not
+   checked AND biop_mbculture = 1 on a biopsy/excision; otherwise unknown. In the clinical/other subgroup
+   everyone with known culture is culture-negative by definition, so rely on the lab-confirmed row.
 
 ====================================================================================================
 RESULTS
@@ -43,17 +44,17 @@ COHORT FLOW (fig0_cohort_flow)
                                      Patients in export (one row each) 446
                      Excluded: "None of the above" inclusion criterion   4
                   ALL NTM patients analyzed (culture/PCR NOT required) 442
-        of which lab-confirmed (culture criterion and/or positive PCR)  91
-                                   of which clinical / other (neither) 351
-                            Had a biopsy or excision (int_type 3 or 4) 418
-                               with a node location (biop_loc checked) 309
+        of which lab-confirmed (culture criterion and/or positive PCR)  92
+                                   of which clinical / other (neither) 350
+                            Had a biopsy or excision (int_type 3 or 4) 419
+                               with a node location (biop_loc checked) 310
                          PATHOLOGY READ AVAILABLE (primary population) 279
-                                                         lab-confirmed  76
-                                                      clinical / other 203
-   biopsy with location but NO biop_pathread fields checked (excluded)  30
-No biopsy/excision with node location = no pathology report (excluded) 133
+                                                         lab-confirmed  77
+                                                      clinical / other 202
+   biopsy with location but NO biop_pathread fields checked (excluded)  31
+No biopsy/excision with node location = no pathology report (excluded) 132
 
-Biopsy or excision (any int_type 3 or 4): 418/442 (94.6%; exact 95% CI 92.0-96.5)
+Biopsy or excision (any int_type 3 or 4): 419/442 (94.8%; exact 95% CI 92.3-96.7)
 
 ----------------------------------------------------------------------------------------------------
 PRIMARY: AFB AND NECROTIZING GRANULOMAS AMONG PATIENTS WITH A PATHOLOGY READ (fig1)
@@ -67,31 +68,31 @@ By subgroup (numbers in fig1):
                              group                measure   k   n  percent  ci_low  ci_high
                  All NTM (primary)           AFB positive 106 279     38.0    32.3     44.0
                  All NTM (primary) Necrotizing granulomas 250 279     89.6    85.4     92.9
-Lab-confirmed (culture and/or PCR)           AFB positive  38  76     50.0    38.3     61.7
-Lab-confirmed (culture and/or PCR) Necrotizing granulomas  70  76     92.1    83.6     97.0
-                  Clinical / other           AFB positive  68 203     33.5    27.0     40.4
-                  Clinical / other Necrotizing granulomas 180 203     88.7    83.5     92.7
+Lab-confirmed (culture and/or PCR)           AFB positive  38  77     49.4    37.8     61.0
+Lab-confirmed (culture and/or PCR) Necrotizing granulomas  71  77     92.2    83.8     97.1
+                  Clinical / other           AFB positive  68 202     33.7    27.2     40.6
+                  Clinical / other Necrotizing granulomas 179 202     88.6    83.4     92.6
 
-Lab-confirmed vs clinical/other (Fisher exact): AFB p=0.013; necrotizing granulomas p=0.511
+Lab-confirmed vs clinical/other (Fisher exact): AFB p=0.019; necrotizing granulomas p=0.511
 
 ----------------------------------------------------------------------------------------------------
 AFB POSITIVE BY HOW THE NTM PATIENT WAS IDENTIFIED (fig2)
 ----------------------------------------------------------------------------------------------------
                     source   n  afb_pos  afb_not_reported  percent  ci_low  ci_high
              Culture + PCR  12        7                 5     58.3    27.7     84.8
-              Culture only  43       22                21     51.2    35.5     66.7
+              Culture only  44       22                22     50.0    34.6     65.4
                   PCR only  21        9                12     42.9    21.8     66.0
-Neither (clinical / other) 203       68               135     33.5    27.0     40.4
+Neither (clinical / other) 202       68               134     33.7    27.2     40.6
 
 ----------------------------------------------------------------------------------------------------
 AFB STAIN vs MYCOBACTERIAL CULTURE (text only; exact McNemar)
 ----------------------------------------------------------------------------------------------------
 All NTM with pathology read: n=248
-  AFB neg/culture pos=26; AFB pos/culture neg=61; % agreement 64.9; exact McNemar p=0.000224
-Lab-confirmed with pathology read: n=75
-  AFB neg/culture pos=26; AFB pos/culture neg=9; % agreement 53.3; exact McNemar p=0.00599
-Clinical / other with pathology read: n=173
-  AFB neg/culture pos=0; AFB pos/culture neg=52; % agreement 69.9; exact McNemar p=4.44e-16
+  AFB neg/culture pos=27; AFB pos/culture neg=61; % agreement 64.5; exact McNemar p=0.000374
+Lab-confirmed with pathology read: n=76
+  AFB neg/culture pos=27; AFB pos/culture neg=9; % agreement 52.6; exact McNemar p=0.00393
+Clinical / other with pathology read: n=172
+  AFB neg/culture pos=0; AFB pos/culture neg=52; % agreement 69.8; exact McNemar p=4.44e-16
 Only the lab-confirmed row is interpretable (see DEFINITIONS).
 [figure saved: figures/fig0_cohort_flow.png]
 [figure saved: figures/fig1_afb_and_necrotizing.png]

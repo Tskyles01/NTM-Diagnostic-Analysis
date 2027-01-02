@@ -1,17 +1,17 @@
 {
  "n_analyzed": 442,
- "biopsy_excision_k": 418,
- "n_lab_confirmed": 91,
+ "biopsy_excision_k": 419,
+ "n_lab_confirmed": 92,
  "path_n": 279,
  "afb_k": 106,
  "nec_k": 250,
  "both_k": 101,
  "either_k": 255,
- "lab_path_n": 76,
+ "lab_path_n": 77,
  "lab_afb_k": 38,
- "lab_nec_k": 70,
- "clin_path_n": 203,
+ "lab_nec_k": 71,
+ "clin_path_n": 202,
  "clin_afb_k": 68,
- "p_afb_lab_vs_clin": 0.012957933021235246,
- "p_nec_lab_vs_clin": 0.5111159108571198
+ "p_afb_lab_vs_clin": 0.019032982489868556,
+ "p_nec_lab_vs_clin": 0.5110987671569496
 }

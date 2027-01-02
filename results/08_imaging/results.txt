@@ -2,59 +2,66 @@
 IMAGING: FINDINGS, USE, TIMING, AND ASSOCIATIONS
 Figures reproduced: fig1_findings_by_modality, fig2_imaging_per_patient, fig3_imaging_by_period, fig4_imaging_by_group, fig5_imaging_timing, fig6_imaging_vs_pathology_exam, fig7_features_vs_outcomes, fig8_lesion_size
 Produced by: scripts/s08_imaging.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  IMAGING: findings, use, timing, and associations with pathology, exam, species, and outcomes.
-  
-  PATIENTS
-    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
-  IMAGING STUDY = one row of the repeating 'imaging' instrument of an eligible patient.
-    Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Studies without a modality are counted but not classified.
-  
-  PART 1  FINDINGS BY MODALITY (fig1)
-    US: im_us___1-7; CT: im_ct___1-7 (checkboxes). Denominator = studies of that modality with >= 1 box checked
-    ("findings recorded"). An unchecked box = not reported, NOT a confirmed absence. Studies with no box checked
-    are counted separately. Patient-level: patient counted once if any study of that modality shows the finding.
-  PART 2  IMAGING USE (fig2, fig3, fig4)
-    Studies per patient; patients with each modality; CT or MRI AFTER a prior US (by im_dt; same-day = not after);
-    CXR pulmonary-nodule yield (im_cxr_nod 1 / (1 + 0)); use by initial physician (phys), by site
-    (redcap_data_access_group) and by 5-year period of initial presentation (physpresent_dt).
-  PART 3  TIMING (fig5)
-    Days from initial presentation to any physician (physpresent_dt) to first imaging (im_dt).
-    Imaging dated BEFORE physpresent_dt is a date conflict: reported, excluded from timing statistics.
-    First specialist date = same rule as 06_delay_to_specialist: earlier of idpresent_dt and the earliest physical
-    exam with pe_phys = 1 (ENT); phys = 1 (first physician ENT) -> first specialist date = physpresent_dt.
-    A study is "before specialist" if im_dt < first specialist date (same day = at/after specialist).
-    Patients without a valid first specialist date are excluded from this part only.
-  PART 4  IMAGING vs PATHOLOGY, EXAM AND SPECIES (fig6; text tables)
-    Imaging necrosis = US central necrosis (im_us___2) OR CT necrotic foci (im_ct___4) on any study.
-    Imaging skin involvement = im_us___5 OR im_ct___5. Imaging gland involvement = im_us___6 OR im_ct___7.
-    Only patients with findings recorded on >= 1 US/CT study are evaluated (unrecorded != negative).
-    Pathology: necrotizing granulomas = any biop_pathread_*___1 on any intervention; pathology cohort = any
-    pathology box checked (same as 05_lymph_node_distribution). Parotid/SMG positive = necrotizing granulomas
-    or AFB+ at pot or smg.
-    First exam: earliest physical exam (same rule as 05); skin signs = erythematous, fistula or violaceous
-    (lymph_appear___6/7/8); denominator = earliest exams with any lymph_appear response.
-    Species: MAC vs non-MAC using the rules of 07_ntm_species (patients with a named species only).
-    Agreement = 2x2 table, % agreement, Fisher exact p. Exploratory.
-  PART 5  IMAGING FEATURES vs OUTCOMES (fig7)
-    Outcomes at last follow-up, require followup = 1 (same rules as 06): any complication (comp___1-5),
-    fistula complication (comp___2), persistent/recurrent disease (persistent_disease).
-    Features = patient-level any-study features above plus US calcifications (im_us___7) and CT ring
-    enhancement (im_ct___3). Unadjusted, exploratory; Fisher exact p.
-  PART 6  LESION SIZE (fig8)
-    Size = lesion_dim1 (largest dimension, cm; US only by branching logic) from the patient's FIRST US with a
-    size recorded (earliest im_dt, then instance). Values are not altered; sizes > 10 cm are counted and flagged.
-    Size vs months of symptoms before presentation (priorsymp): Spearman. Size vs complete excision (any
-    int_type 4), MAC vs non-MAC, and outcomes: Mann-Whitney. Exploratory.
-  NOT ANALYSED: radiologist free text (im_radread) - would need a validated text classifier.
+ IMAGING: findings, use, timing, and associations with pathology, exam, species, and outcomes.
+ 
+ PATIENTS
+   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
+ IMAGING STUDY = one row of the repeating 'imaging' instrument of an eligible patient.
+   Modality = im_type (1 US, 2 CT, 3 MRI, 4 CXR). Studies without a modality are counted but not classified.
+ 
+ PART 1  FINDINGS BY MODALITY (fig1)
+   US: im_us___1-7; CT: im_ct___1-7 (checkboxes). Denominator = studies of that modality with >= 1 box checked
+   ("findings recorded"). An unchecked box = not reported, NOT a confirmed absence. Studies with no box checked
+   are counted separately. Patient-level: patient counted once if any study of that modality shows the finding.
+ PART 2  IMAGING USE (fig2, fig3, fig4)
+   Studies per patient; patients with each modality; CT or MRI AFTER a prior US (by im_dt; same-day = not after);
+   CXR pulmonary-nodule yield (im_cxr_nod 1 / (1 + 0)); use by initial physician (phys), by site
+   (redcap_data_access_group) and by 5-year period of initial presentation (physpresent_dt).
+ PART 3  TIMING (fig5)
+   Days from initial presentation to any physician (physpresent_dt) to first imaging (im_dt).
+   Imaging dated BEFORE physpresent_dt is a date conflict: reported, excluded from timing statistics.
+   First specialist date = same rule as 06_delay_to_specialist: earlier of idpresent_dt and the earliest physical
+   exam with pe_phys = 1 (ENT); phys = 1 (first physician ENT) -> first specialist date = physpresent_dt.
+   A study is "before specialist" if im_dt < first specialist date (same day = at/after specialist).
+   Patients without a valid first specialist date are excluded from this part only.
+ PART 4  IMAGING vs PATHOLOGY, EXAM AND SPECIES (fig6; text tables)
+   Imaging necrosis = US central necrosis (im_us___2) OR CT necrotic foci (im_ct___4) on any study.
+   Imaging skin involvement = im_us___5 OR im_ct___5. Imaging gland involvement = im_us___6 OR im_ct___7.
+   Only patients with findings recorded on >= 1 US/CT study are evaluated (unrecorded != negative).
+   Pathology: necrotizing granulomas = any biop_pathread_*___1 on any intervention; pathology cohort = any
+   pathology box checked (same as 05_lymph_node_distribution). Parotid/SMG positive = necrotizing granulomas
+   or AFB+ at pot or smg.
+   First exam: earliest physical exam (same rule as 05); skin signs = erythematous, fistula or violaceous
+   (lymph_appear___6/7/8); denominator = earliest exams with any lymph_appear response.
+   Species: MAC vs non-MAC using the rules of 07_ntm_species (patients with a named species only).
+   Reported: 2x2 counts, % agreement and Cohen's kappa (descriptive), plus the STANDARD association test
+   (Fisher exact p, conditional OR with exact 95% CI). Holm family = the 5 comparisons in fig6. Exploratory.
+ PART 5  IMAGING FEATURES vs OUTCOMES (fig7)
+   Outcomes at last follow-up, require followup = 1 (same rules as 06): any complication (comp___1-5),
+   fistula complication (comp___2), persistent/recurrent disease (persistent_disease).
+   Features = patient-level any-study features above plus US calcifications (im_us___7) and CT ring
+   enhancement (im_ct___3). Standard test: Fisher exact p, conditional OR (exact 95% CI).
+   Holm family = the 5 features tested against ONE outcome (3 families). Unadjusted, exploratory.
+ PART 6  LESION SIZE (fig8)
+   Size = lesion_dim1 (largest dimension, cm; US only by branching logic) from the patient's FIRST US with a
+   size recorded (earliest im_dt, then instance). Values are not altered; sizes > 10 cm are counted and flagged.
+   Size vs months of symptoms before presentation (priorsymp): Spearman. Size vs complete excision (any
+   int_type 4), MAC vs non-MAC, and outcomes: Mann-Whitney (difference in medians). Holm family = the
+   Spearman test plus the 5 Mann-Whitney tests in fig8 (6 tests). Exploratory.
+ STATISTICS (all parts): the same functions from common.py are used for every comparison, so every table and
+   figure shows n with/without, effect size, p and Holm p in the same format. Holm correction is applied only
+   within each analysis family named above, never across parts or scripts.
+ NOT ANALYSED: radiologist free text (im_radread) - would need a validated text classifier.
 
 ====================================================================================================
 RESULTS
@@ -145,48 +152,58 @@ Days from initial presentation to first imaging: median 10 (IQR 0-33.5); range 0
 First imaging on the day of initial presentation: 90/355 (25.4%; exact 95% CI 20.9-30.2)
 Modality of first imaging study: {'Ultrasound': 192, 'CT': 87, 'Chest radiograph': 49, 'MRI': 27}
 
-Studies with a valid first-specialist date: 810 in 327 patients
-Studies done BEFORE the first ENT/ID visit: 262/810 (32.3%; exact 95% CI 29.1-35.7)
-Patients with >= 1 study before the first ENT/ID visit: 154/327 (47.1%; exact 95% CI 41.6-52.7)
+Studies with a valid first-specialist date: 812 in 328 patients
+Studies done BEFORE the first ENT/ID visit: 264/812 (32.5%; exact 95% CI 29.3-35.9)
+Patients with >= 1 study before the first ENT/ID visit: 155/328 (47.3%; exact 95% CI 41.7-52.8)
         Modality  Before ENT/ID  At/after ENT/ID  % before  Patients with this modality before ENT/ID
-      Ultrasound            167              198      45.8                                        124
-              CT             46              205      18.3                                         40
+      Ultrasound            168              198      45.9                                        125
+              CT             47              205      18.7                                         41
              MRI              4               58       6.5                                          3
 Chest radiograph             45               87      34.1                                         40
-Studies before the first ENT/ID visit, per patient (patients with valid dates): median 0 (IQR 0-1); range 0-9; n=327
+Studies before the first ENT/ID visit, per patient (patients with valid dates): median 0 (IQR 0-1); range 0-9; n=328
 [figure saved: figures/fig5_imaging_timing.png]
 
 ----------------------------------------------------------------------------------------------------
 PART 4. IMAGING vs PATHOLOGY, FIRST EXAM AND SPECIES (fig6_imaging_vs_pathology_exam)
 ----------------------------------------------------------------------------------------------------
-                                   Imaging feature                                          Compared with   n  Both +  Imaging + only  Imaging - / other +  Both -  % of other+ with imaging+  % agreement  Fisher p
-Necrosis (US central necrosis or CT necrotic foci)                    Necrotizing granulomas on pathology 221     120              11                   79      11                     60.302       59.276     0.369
-                      Gland involvement (US or CT)                         Parotid/SMG pathology positive 221      27              39                   28     127                     49.091       69.683     0.001
-                       Skin involvement (US or CT) Skin signs at first exam (erythema/fistula/violaceous) 297      38              48                   68     143                     35.849       60.943     0.062
-Necrosis (US central necrosis or CT necrotic foci)                           MAC (vs other named species) 114      62               7                   39       6                     61.386       59.649     0.764
-                       Skin involvement (US or CT)                           MAC (vs other named species) 114      30               6                   71       7                     29.703       32.456     0.341
-'Imaging -' = finding not reported on a study with findings recorded; small species groups: interpret cautiously.
+With / Without = % with the comparator positive when the imaging finding is present / not reported.
+Holm family = these 5 comparisons.
+                                   Imaging feature                                          Compared with         Test  % agreement  Cohen kappa            With        Without      OR (95% CI)      p Holm p  Tests in family
+Necrosis (US central necrosis or CT necrotic foci)                    Necrotizing granulomas on pathology Fisher exact         59.3         0.04 120/131 (91.6%)  79/90 (87.8%) 1.52 (0.57-4.06)  0.369  1.000                5
+                      Gland involvement (US or CT)                         Parotid/SMG pathology positive Fisher exact         69.7         0.24   27/66 (40.9%) 28/155 (18.1%) 3.12 (1.57-6.24) <0.001  0.003                5
+                       Skin involvement (US or CT) Skin signs at first exam (erythema/fistula/violaceous) Fisher exact         60.6         0.11   38/86 (44.2%) 69/211 (32.7%) 1.63 (0.94-2.81)  0.064  0.256                5
+Necrosis (US central necrosis or CT necrotic foci)                           MAC (vs other named species) Fisher exact         59.6         0.04   62/69 (89.9%)  39/45 (86.7%) 1.36 (0.35-5.12)  0.764  1.000                5
+                       Skin involvement (US or CT)                           MAC (vs other named species) Fisher exact         32.5        -0.05   30/36 (83.3%)  71/78 (91.0%)  0.5 (0.13-1.95)  0.341  1.000                5
+'Not reported' = finding not reported on a study with findings recorded; small species groups: interpret cautiously.
 [figure saved: figures/fig6_imaging_vs_pathology_exam.png]
 
 ----------------------------------------------------------------------------------------------------
 PART 5. IMAGING FEATURES vs OUTCOMES (fig7_features_vs_outcomes; unadjusted, exploratory)
 ----------------------------------------------------------------------------------------------------
-                                           Feature                      Outcome   n  With feature: n  With feature: % outcome  Without: n  Without: % outcome  Fisher p
-Necrosis (US central necrosis or CT necrotic foci)             Any complication 273              156                   35.897         117              35.043     0.899
-Necrosis (US central necrosis or CT necrotic foci)         Fistula complication 273              156                   12.821         117               9.402     0.443
-Necrosis (US central necrosis or CT necrotic foci) Persistent/recurrent disease 245              143                    5.594         102              13.725     0.040
-                       Skin involvement (US or CT)             Any complication 273               80                   46.250         193              31.088     0.019
-                       Skin involvement (US or CT)         Fistula complication 273               80                   18.750         193               8.290     0.020
-                       Skin involvement (US or CT) Persistent/recurrent disease 245               71                    8.451         174               9.195     1.000
-                      Gland involvement (US or CT)             Any complication 273               75                   44.000         198              32.323     0.089
-                      Gland involvement (US or CT)         Fistula complication 273               75                   12.000         198              11.111     0.833
-                      Gland involvement (US or CT) Persistent/recurrent disease 245               70                   10.000         175               8.571     0.805
-                                 US calcifications             Any complication 190               17                   70.588         173              30.636     0.002
-                                 US calcifications         Fistula complication 190               17                   47.059         173               8.671     0.000
-                                 US calcifications Persistent/recurrent disease 172               17                    5.882         155               9.032     1.000
-                               CT ring enhancement             Any complication 178               53                   41.509         125              35.200     0.498
-                               CT ring enhancement         Fistula complication 178               53                   18.868         125               8.800     0.075
-                               CT ring enhancement Persistent/recurrent disease 163               53                    7.547         110               6.364     0.749
+
+Any complication (Holm family = 5 features):
+                                           Feature         Test           With        Without       OR (95% CI)     p Holm p  Tests in family
+Necrosis (US central necrosis or CT necrotic foci) Fisher exact 57/156 (36.5%) 41/118 (34.7%)  1.08 (0.64-1.84) 0.800  1.000                5
+                       Skin involvement (US or CT) Fisher exact  37/81 (45.7%) 61/193 (31.6%)   1.82 (1.03-3.2) 0.038  0.151                5
+                      Gland involvement (US or CT) Fisher exact  34/75 (45.3%) 64/199 (32.2%)  1.75 (0.98-3.12) 0.048  0.151                5
+                                 US calcifications Fisher exact  12/17 (70.6%) 53/174 (30.5%) 5.43 (1.68-20.67) 0.002  0.010                5
+                               CT ring enhancement Fisher exact  22/53 (41.5%) 45/126 (35.7%)  1.28 (0.62-2.58) 0.501  1.000                5
+
+Fistula complication (Holm family = 5 features):
+                                           Feature         Test           With        Without       OR (95% CI)      p Holm p  Tests in family
+Necrosis (US central necrosis or CT necrotic foci) Fisher exact 21/156 (13.5%)  11/118 (9.3%)  1.51 (0.66-3.63)  0.345  0.689                5
+                       Skin involvement (US or CT) Fisher exact  15/81 (18.5%)  17/193 (8.8%)  2.34 (1.03-5.32)  0.037  0.149                5
+                      Gland involvement (US or CT) Fisher exact  10/75 (13.3%) 22/199 (11.1%)    1.24 (0.5-2.9)  0.673  0.689                5
+                                 US calcifications Fisher exact   8/17 (47.1%)  15/174 (8.6%) 9.22 (2.68-31.76) <0.001 <0.001                5
+                               CT ring enhancement Fisher exact  10/53 (18.9%)  12/126 (9.5%)   2.2 (0.79-6.02)  0.132  0.396                5
+
+Persistent/recurrent disease (Holm family = 5 features):
+                                           Feature         Test         With        Without      OR (95% CI)     p Holm p  Tests in family
+Necrosis (US central necrosis or CT necrotic foci) Fisher exact 8/143 (5.6%) 14/103 (13.6%) 0.38 (0.13-1.01) 0.041  0.203                5
+                       Skin involvement (US or CT) Fisher exact  6/72 (8.3%)  16/174 (9.2%)  0.9 (0.28-2.55) 1.000  1.000                5
+                      Gland involvement (US or CT) Fisher exact 7/70 (10.0%)  15/176 (8.5%) 1.19 (0.39-3.29) 0.805  1.000                5
+                                 US calcifications Fisher exact  1/17 (5.9%)  14/156 (9.0%) 0.64 (0.01-4.75) 1.000  1.000                5
+                               CT ring enhancement Fisher exact  4/53 (7.5%)   7/111 (6.3%) 1.21 (0.25-5.03) 0.748  1.000                5
 [figure saved: figures/fig7_features_vs_outcomes.png]
 
 ----------------------------------------------------------------------------------------------------
@@ -194,13 +211,14 @@ PART 6. LESION SIZE ON FIRST ULTRASOUND (fig8_lesion_size)
 ----------------------------------------------------------------------------------------------------
 Patients with a US size recorded: 249; largest dimension (cm): median 2.3 (IQR 2-2.9); range 0.18-12; n=249
 Sizes > 10 cm (kept, please verify): 1; sizes = 0: 0
-Size vs months of symptoms before presentation: Spearman rho=-0.082, p=0.230, n=215
-                  Comparison Group A  A: n  A: median cm             Group B  B: n  B: median cm  Mann-Whitney p
-     Complete excision (any)     Yes   187          2.30                  No    62         2.400           0.560
-                     Species     MAC    87          2.30 Other named species    10         2.076           0.052
-            Any complication     Yes    81          2.20                  No   150         2.355           0.575
-        Fistula complication     Yes    28          2.10                  No   203         2.310           0.367
-Persistent/recurrent disease     Yes    18          2.25                  No   194         2.300           0.362
+Holm family = these 6 tests (Spearman + Mann-Whitney).
+Size vs months of symptoms: rho=-0.082; p=0.230; Holm p=1.000; n=215
+                  Comparison Group A             Group B           Test                   With                Without Diff in medians     p Holm p  Tests in family
+     Complete excision (any)     Yes                  No Mann-Whitney U     n=188: 2.3 (2-2.9)    n=61: 2.4 (1.9-2.9)            -0.1 0.631  1.000                6
+                     Species     MAC Other named species Mann-Whitney U     n=87: 2.3 (2-2.85) n=10: 2.08 (1.52-2.27)            0.22 0.052  0.312                6
+            Any complication     Yes                  No Mann-Whitney U      n=81: 2.2 (2-2.8) n=151: 2.31 (1.9-2.95)           -0.11 0.603  1.000                6
+        Fistula complication     Yes                  No Mann-Whitney U  n=28: 2.1 (1.88-2.92)     n=204: 2.3 (2-2.9)            -0.2 0.374  1.000                6
+Persistent/recurrent disease     Yes                  No Mann-Whitney U n=18: 2.25 (1.92-2.58)     n=195: 2.3 (2-2.9)           -0.05 0.372  1.000                6
 [figure saved: figures/fig8_lesion_size.png]
 
 All associations are unadjusted and exploratory. Radiologist free text (im_radread) was not analysed.

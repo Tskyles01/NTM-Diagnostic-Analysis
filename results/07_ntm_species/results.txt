@@ -2,35 +2,36 @@
 NTM SPECIES IDENTIFIED BY CULTURE AND/OR PCR
 Figures reproduced: fig1_ntm_species
 Produced by: scripts/s07_ntm_species.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  NTM SPECIES IDENTIFIED (culture and/or PCR)
-  
-  PATIENTS
-    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
-  SOURCE FIELDS (free text, any intervention instance)
-    biop_culture_results ("Culture results") and biop_pcr_results ("Was [PCR] + for anything").
-  SPECIES RULES (case-insensitive text matching; one entry can name more than one organism)
-    Entries starting with "No" / "Negative" are negative and never assigned a species
-    (e.g. "No (negative for TB and MAC)").
-    M. avium complex (MAC) = avium, avian, intracellulare, MAC, hominissuis, marseillense (a MAC member).
-    Other species are named individually: haemophilum, abscessus/chelonae complex, fortuitum, scrofulaceum,
-    szulgai, celatum, kansasii, marinum, xenopi, malmoense, lentiflavum, simiae, gordonae.
-    "NTM, species not reported" = positive for mycobacteria / atypical mycobacteria with no species named.
-    AFB stain results alone ("acid fast bacilli", "AFB positive") are NOT counted as a species identification.
-    Non-mycobacterial organisms (e.g. Staphylococcus) are ignored.
-  COUNTING
-    A species counts once per patient, whether found by culture, PCR, or both, on any instance.
-    Denominator = eligible patients with >= 1 NTM identified in the text (species named or not).
-    Percentages can sum to > 100% if a patient had more than one species.
-    Text mentioning mycobacteria that matched no rule is listed in results/patient_level (never in this file).
+ NTM SPECIES IDENTIFIED (culture and/or PCR)
+ 
+ PATIENTS
+   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
+ SOURCE FIELDS (free text, any intervention instance)
+   biop_culture_results ("Culture results") and biop_pcr_results ("Was [PCR] + for anything").
+ SPECIES RULES (case-insensitive text matching; one entry can name more than one organism)
+   Entries starting with "No" / "Negative" are negative and never assigned a species
+   (e.g. "No (negative for TB and MAC)").
+   M. avium complex (MAC) = avium, avian, intracellulare, MAC, hominissuis, marseillense (a MAC member).
+   Other species are named individually: haemophilum, abscessus/chelonae complex, fortuitum, scrofulaceum,
+   szulgai, celatum, kansasii, marinum, xenopi, malmoense, lentiflavum, simiae, gordonae.
+   "NTM, species not reported" = positive for mycobacteria / atypical mycobacteria with no species named.
+   AFB stain results alone ("acid fast bacilli", "AFB positive") are NOT counted as a species identification.
+   Non-mycobacterial organisms (e.g. Staphylococcus) are ignored.
+ COUNTING
+   A species counts once per patient, whether found by culture, PCR, or both, on any instance.
+   Denominator = eligible patients with >= 1 NTM identified in the text (species named or not).
+   Percentages can sum to > 100% if a patient had more than one species.
+   Text mentioning mycobacteria that matched no rule is listed in results/patient_level (never in this file).
 
 ====================================================================================================
 RESULTS
@@ -42,7 +43,7 @@ COHORT
 Eligible patients: 442 (446 records; 4 excluded)
 Eligible patients with >= 1 NTM identified in culture/PCR text: 133
   with a species named: 132; NTM without species: 1
-For reference: 'Positive NTM culture' inclusion criterion checked: 68; of these, species named in text: 59
+For reference: 'Positive NTM culture' inclusion criterion checked: 69; of these, species named in text: 60
 Patients with more than one named species: 0
 
 ----------------------------------------------------------------------------------------------------

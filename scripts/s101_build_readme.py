@@ -1,16 +1,14 @@
 r"""
 Builds README.md (repository front page) automatically from the latest results.
-
 Reads ONLY shareable aggregate outputs written by the analysis scripts:
   results/<folder>/key_numbers.json      headline numbers
   results/<folder>/tables/*.csv          aggregate tables (counts only; read locally, never uploaded)
 It never opens the patient data file, so README.md cannot contain identifiers.
-
 Run:  py scripts\s101_build_readme.py      (or automatically as the last step of run_all.py)
 With run_all.py --synthetic, output goes to results_synthetic/README_synthetic.md, so the real README
 is never overwritten by fake numbers.
-
 To change wording, edit the text in this script (not README.md - it is overwritten on every run).
+Section order: cohort, species, TB tests, pathology, node levels, delay, then the two IMAGING sections last.
 """
 import json
 import re
@@ -75,11 +73,11 @@ def ci(k, n):
     return f"{lo:.1f}–{hi:.1f}"
 
 
-def p_(v):
+def p_(v, name="p"):
     if not ok(v):
-        return "p = NA"
+        return f"{name} = NA"
     t = ptxt(v)
-    return f"p {t[0]} {t[1:]}" if t.startswith("<") else f"p = {t}"
+    return f"{name} {t[0]} {t[1:]}" if t.startswith("<") else f"{name} = {t}"
 
 
 def miqr(m, q1, q3, unit=""):
@@ -110,6 +108,42 @@ def row_of(df, col, value):
 def strength(rho):
     a = abs(rho)
     return "negligible" if a < 0.1 else "weak" if a < 0.3 else "moderate" if a < 0.5 else "strong"
+
+
+# ----------------------------------------------------------------------------- imaging statistics helpers
+# The imaging scripts (s08, s09) write every comparison with the same columns (common.py):
+#   p, Holm p, Tests in family, With:/Without: counts or medians, OR with exact 95% CI.
+def has_stats(df, adj="Holm p"):
+    return not df.empty and {"p", adj}.issubset(df.columns)
+
+
+def or_(r):
+    if not ok(r.get("OR")):
+        return "OR NA"
+    return f"OR {fnum(r['OR'])} ({fnum(r['OR 95% CI low'])}–{fnum(r['OR 95% CI high'])})"
+
+
+def pp(r):
+    """'p = 0.002; Holm p = 0.026'"""
+    return f"{p_(r['p'])}; {p_(r['Holm p'], 'Holm p')}"
+
+
+def bin_txt(r, feature, outcome=None, lower=True):
+    o = f" → {outcome.lower() if lower else outcome}" if outcome else ""
+    return (f"{feature}{o}: {r['With: %']:.0f}% vs {r['Without: %']:.0f}%, {or_(r)}; {pp(r)}"
+            if ok(r.get("With: %"), r.get("Without: %")) else f"{feature}{o}: NA")
+
+
+def split_sig(df, adj="Holm p"):
+    """(rows significant after correction, rows with p < 0.05 that did not survive it). adj = 'Holm p' (s08) or
+    'BH q' (s09)."""
+    if not has_stats(df, adj):
+        return df, df
+    return df[df[adj] < .05], df[(df["p"] < .05) & ~(df[adj] < .05)]
+
+
+def family_size(df):
+    return int(df["Tests in family"].max()) if not df.empty and "Tests in family" in df else "NA"
 
 
 # ----------------------------------------------------------------------------- load everything
@@ -180,7 +214,6 @@ pers = row_of(bo, "Outcome", "Persistent/recurrent disease")
 txf = row_of(bo, "Outcome", "Any intervention instance failed")
 sens = table(F6, "sensitivity_excluding_initial_ENT")
 sc = row_of(sens, "Outcome", "Any complication")
-
 adj_null = ok(alo, ahi) and alo <= 1 <= ahi
 adj_txt = (f"OR {f(aor)} per 30 days (95% CI {f(alo)}–{f(ahi)}; {p_(ap)})" if astat == "fitted" and ok(aor, alo, ahi)
            else f"adjusted model not fitted ({astat})")
@@ -200,6 +233,8 @@ F8 = "08_imaging"
 k8 = keys(F8)
 tus, tct = table(F8, "us_findings"), table(F8, "ct_findings")
 fo = table(F8, "imaging_features_vs_outcomes")
+vx = table(F8, "imaging_vs_pathology_exam_species")
+sz = table(F8, "lesion_size_comparisons")
 pb_k, pb_n = g(k8, "pts_imaged_before_specialist_k"), g(k8, "pts_imaged_before_specialist_n")
 cx_k, cx_n = g(k8, "cxr_nodule_k"), g(k8, "cxr_nodule_n")
 
@@ -210,35 +245,71 @@ def top_find(t, n=3):
     return ", ".join(f"{r.Finding.lower()} ({r.Percent:.1f}%)" for _, r in t.head(n).iterrows())
 
 
-sig = fo[fo["Fisher p"] < 0.05] if not fo.empty else fo
-fo_txt = "; ".join(f"{r.Feature.split(' (')[0]} → {r.Outcome.lower()}: {r['With feature: % outcome']:.0f}% vs "
-                   f"{r['Without: % outcome']:.0f}% ({p_(r['Fisher p'])})" for _, r in sig.iterrows()) or "none with p < 0.05"
+def short(x):
+    return str(x).split(" (")[0]
 
+
+# fig6: imaging vs pathology / first exam / species
+vx_sig, vx_nom = split_sig(vx)
+vx_txt = "; ".join(bin_txt(r, short(r["Imaging feature"]), r["Compared with"], lower=False) for _, r in vx_sig.iterrows()) or "none"
+vx_nom_txt = "; ".join(bin_txt(r, short(r["Imaging feature"]), r["Compared with"], lower=False) for _, r in vx_nom.iterrows())
+# fig7: features vs outcomes (Holm family = 5 features per outcome)
+fo_sig, fo_nom = split_sig(fo)
+fo_txt = "; ".join(bin_txt(r, short(r.Feature), r.Outcome) for _, r in fo_sig.iterrows()) or "none"
+fo_nom_txt = "; ".join(bin_txt(r, short(r.Feature), r.Outcome) for _, r in fo_nom.iterrows())
+fo_k = family_size(fo)
+# fig8: lesion size (Holm family = Spearman + Mann-Whitney tests)
+sz_sp = sz[sz["Test"].eq("Spearman")].iloc[0] if not sz.empty and "Test" in sz and sz["Test"].eq("Spearman").any() else None
+sz_mw = sz[sz["Test"].eq("Mann-Whitney U")] if not sz.empty and "Test" in sz else sz
+sz_sig, sz_nom = split_sig(sz_mw)
+size_sp_txt = (f"Size was not meaningfully correlated with months of symptoms before presentation (ρ = {f(sz_sp['rho'])}; "
+               f"{pp(sz_sp)}; n = {int(sz_sp['n'])})" if sz_sp is not None and ok(sz_sp.get("rho")) and not sz_sp["Holm p"] < .05
+               else f"Size vs months of symptoms: ρ = {f(sz_sp['rho'])}; {pp(sz_sp)}" if sz_sp is not None else "")
+size_grp_txt = ("; ".join(f"{r.Comparison} ({r['Group A']} vs {r['Group B']}): median {fnum(r['With: median'])} vs "
+                          f"{fnum(r['Without: median'])} cm; {pp(r)}" for _, r in sz_sig.iterrows())
+                or "no group differed in size after Holm correction")
 
 # --- 09 findings vs outcomes
 F9 = "09_imaging_findings_outcomes"
-dur9, cmp9 = table(F9, "findings_vs_duration"), table(F9, "findings_vs_complications")
-
-
+dur9, cmp9 = table(F9, "findings_vs_duration"), table(F9, "findings_vs_binary_outcomes")
 succ9 = table(F9, "treatment_success_by_group")
 _cx = row_of(succ9, "Group", "complete excision")
-cx_rate = (f"overall, complete excision succeeded in {int(_cx['Patients all successful'])}/{int(_cx['Patients'])} "
-           f"patients ({_cx['Patient success %']:.1f}%)") if _cx is not None else ""
+cx_rate = (f"Overall, complete excision succeeded in {int(_cx['Patients all successful'])}/{int(_cx['Patients'])} "
+           f"patients ({_cx['Patient success %']:.1f}%).") if _cx is not None else ""
+OUTCOMES9 = [("Disease duration (months)", "Disease duration", "fig1"), ("Any complication", "Any complication", "fig2"),
+             ("Fistula complication", "Fistula complication", "fig3"),
+             ("Success: all interventions", "Success, all interventions combined", "fig4"),
+             ("Success: complete excision", "Success, complete excision", "fig5"),
+             ("Success: NTM-directed antibiotics", "Success, NTM-directed antibiotics", "fig6"),
+             ("Success: I&D or curettage", "Success, I&D or curettage", "fig7"),
+             ("Success: I&D only", "Success, I&D only", "text only"),
+             ("Success: curettage only", "Success, curettage only", "text only")]
 
 
-def sig9(df, outcome=None):
-    if df.empty:
-        return "NA"
-    if outcome:
-        s = df[(df.Outcome == outcome) & (df["BH q"] < .05)]
-        txt = [f"{r.Modality} {r.Finding.lower()} ({r['With: %']:.0f}% vs {r['Without: %']:.0f}%; "
-               f"OR {fnum(r.OR)}, q = {ptxt(r['BH q'])})" for _, r in s.iterrows()]
-    else:
-        s = df[df["BH q"] < .05]
-        txt = [f"{r.Modality} {r.Finding.lower()} (median {fnum(r['With: median'])} vs "
-               f"{fnum(r['Without: median'])} months; q = {ptxt(r['BH q'])})" for _, r in s.iterrows()]
-    return "; ".join(txt) or "none"
+Q9 = "BH q"   # s09 uses Benjamini-Hochberg FDR within each outcome
 
+
+def row9_txt(r, duration):
+    name = f"{r.Modality} {str(r.Finding).lower()}"
+    if duration:
+        return f"{name} (median {fnum(r['With: median'])} vs {fnum(r['Without: median'])} months; {p_(r[Q9], 'q')})"
+    return f"{name} ({r['With: %']:.0f}% vs {r['Without: %']:.0f}%, {or_(r)}; {p_(r[Q9], 'q')})"
+
+
+rows9 = []
+for out_name, label, figno in OUTCOMES9:
+    duration = out_name.startswith("Disease duration")
+    src = dur9 if duration else cmp9
+    s = src[src["Outcome"] == out_name] if has_stats(src, Q9) and "Outcome" in src else pd.DataFrame()
+    if s.empty:
+        rows9.append(f"| {label} ({figno}) | NA | NA | NA | NA |")
+        continue
+    sig, nom = split_sig(s, Q9)
+    rows9.append(f"| {label} ({figno}) | {family_size(s)} | {int((s['p'] < .05).sum())} | {len(sig)} | "
+                 f"{'; '.join(row9_txt(r, duration) for _, r in sig.iterrows()) or '—'} |")
+rows9_txt = "\n".join(rows9)
+n9_q = int((dur9[Q9] < .05).sum() + (cmp9[Q9] < .05).sum()) if has_stats(dur9, Q9) and has_stats(cmp9, Q9) else "NA"
+n9_nom = int((dur9["p"] < .05).sum() + (cmp9["p"] < .05).sum()) if has_stats(dur9, Q9) and has_stats(cmp9, Q9) else "NA"
 
 # ----------------------------------------------------------------------------- write README
 L = []
@@ -262,7 +333,7 @@ This repository reproduces every number and figure in the abstract. **It contain
 
 **Objective.** To describe the diagnostic pathway of children with nontuberculous mycobacterial (NTM) cervicofacial lymphadenitis: time to specialist care, imaging, tuberculosis screening test performance, and histopathology.
 
-**Methods.** Multicenter retrospective cohort (REDCap). All patients were included except those with the inclusion criterion "None of the above". Microbiologically confirmed NTM = positive NTM culture criterion or positive NTM PCR. Proportions use exact (Clopper–Pearson) 95% CIs; p-values are unadjusted and exploratory.
+**Methods.** Multicenter retrospective cohort (REDCap). All patients were included except those with the inclusion criterion "None of the above". Microbiologically confirmed NTM = positive NTM culture criterion or positive NTM PCR. Proportions use exact (Clopper–Pearson) 95% CIs; p-values are exploratory. Imaging comparisons use Fisher's exact test (odds ratio with exact 95% CI) or the Mann–Whitney U test, corrected for multiple comparisons within each outcome (Holm for the imaging associations in Section 7; Benjamini–Hochberg false discovery rate for the screen of every finding in Section 8).
 
 **Results.** {N} children{f" from {inst} institutions" if ok(inst) else ""} in {g(k1, "n_countries")} countries ({g(k1, "year_min")}–{g(k1, "year_max")}); median age {fnum(g(k1, "age_median"))} years; {pct(female_k, sex_n)} female. Symptoms lasted a median of {fnum(g(k1, "priorsymp_median"))} months before the first visit. Children first seen in pediatrics/family medicine waited a median of {fnum(pf_m)} days to reach ENT/ID. Among confirmed NTM, PPD was positive in {pct(ppd_k, ppd_n, 0)} and QuantiFERON in {pct(qft_k, qft_n, 0)}; the two tests disagreed in {pct(pr_d, pr_n, 0)} of paired results. Pathology showed necrotizing granulomas in {pct(nec, pn, 0)} and AFB in {pct(afb, pn, 0)}. Longer delay showed a {strength(rho) if ok(rho) else "NA"} unadjusted correlation with complications (ρ = {f(rho)}) {"but no association after adjustment" if adj_null else "that persisted after adjustment"} ({adj_txt.split(" (")[0]}).
 
@@ -285,43 +356,9 @@ This repository reproduces every number and figure in the abstract. **It contain
 | Symptoms before first visit, median (IQR) | {miqr(g(k1, "priorsymp_median"), g(k1, "priorsymp_q1"), g(k1, "priorsymp_q3"), " months")}; n = {g(k1, "priorsymp_n")} |
 | First physician seen | {phys_txt} |
 
-**Imaging:** {g(k1, "imaging_rows")} studies in {g(k1, "imaging_patients")} patients — details in Section 2.
+**Imaging:** {g(k1, "imaging_rows")} studies in {g(k1, "imaging_patients")} patients — details in Sections 7 and 8.
 
-### 2. Imaging
-*Folder: `{F8}`* — Details, denominators and all comparisons are in `{LINK_ROOT}/{F8}/results.txt`.
-
-**Findings.** Among studies with findings recorded ({g(k8, "us_recorded")} ultrasounds, {g(k8, "ct_recorded")} CTs), the most common ultrasound findings were {top_find(tus)}; on CT, {top_find(tct)}. An unchecked finding means "not reported", not a confirmed absence.
-
-{fig(F8, "fig1_findings_by_modality.png", "Imaging findings by modality", "Findings as % of studies with ≥1 finding recorded (exact 95% CI).")}
-**Use.** {fig(F8, "fig2_imaging_per_patient.png", "Imaging per patient", "Studies per patient and the share of patients imaged with each modality.")}
-Chest radiographs showed pulmonary nodules in {kn(cx_k, cx_n)}.
-
-**Timing.** **{kn(pb_k, pb_n)}** patients with valid dates were imaged before their first ENT/ID visit.
-
-{fig(F8, "fig5_imaging_timing.png", "Imaging timing", "Left: days from first physician visit to first imaging. Right: studies done before vs at/after the first ENT/ID visit.")}
-**Imaging features and outcomes (unadjusted, exploratory).** Associations with p < 0.05: {fo_txt}. Only patients with findings recorded are compared; with 15 tests, some may be chance findings.
-
-{fig(F8, "fig7_features_vs_outcomes.png", "Imaging features vs outcomes", "% with each outcome at last follow-up, feature present vs not reported; Fisher exact p.")}
-#### Every US and CT finding vs disease duration and complications
-*Folder: `{F9}`* — Each of the 7 ultrasound and 7 CT findings was compared between patients with the finding and evaluable patients without it (findings recorded on ≥1 study of that modality). Outcomes require follow-up: disease duration (`time_res`, months from presentation to last known disease; Mann–Whitney), any complication and fistula complication (Fisher exact; unadjusted odds ratio). q = Benjamini–Hochberg false-discovery-rate correction across the 14 findings for each outcome.
-
-- **Longer disease duration (q < 0.05):** {sig9(dur9)}.
-- **More/fewer complications (q < 0.05):** {sig9(cmp9, "Any complication")}.
-- **Fistula (q < 0.05):** {sig9(cmp9, "Fistula complication")}.
-
-All comparisons are unadjusted and exploratory. Disease duration also depends on how long each patient was followed.
-
-{fig(F9, "fig1_findings_vs_duration.png", "Findings vs disease duration", "Median (IQR) months of disease with vs without each finding.")}
-{fig(F9, "fig2_findings_vs_complications.png", "Findings vs complications", "% with any complication with vs without each finding; unadjusted OR and Fisher p.")}
-{fig(F9, "fig3_findings_vs_fistula.png", "Findings vs fistula", "% with a fistula complication with vs without each finding.")}
-**Imaging findings and complete-excision success.** Among patients who had a complete excision (`int_type` 4), success = every excision with a recorded `txfail` was not a treatment failure. {sig9(cmp9, "Success: complete excision") if sig9(cmp9, "Success: complete excision") != "none" else "No finding was associated with excision success after false-discovery-rate correction (all q ≥ 0.05)"}{"; " + cx_rate if cx_rate else ""}.
-
-{fig(F9, "fig5_findings_vs_success_complete_excision.png", "Findings vs complete excision success", "% of patients whose complete excision succeeded, with vs without each finding; unadjusted OR and Fisher p.")}
-**Lesion size.** Largest dimension on the first ultrasound: median {fnum(g(k8, "size_median"))} cm (n = {g(k8, "size_n")}).
-
-{fig(F8, "fig8_lesion_size.png", "Lesion size", "Size distribution, size vs symptom duration, and median size by group (Mann–Whitney p).")}
-
-### 3. Which NTM species?
+### 2. Which NTM species?
 *Folder: `{F7}`* — {sp_n} patients had an NTM identified by culture and/or PCR ({sp_named} with a species named). **M. avium complex** accounted for **{kn(int(mac.Patients), sp_n) if mac is not None else "NA"}** (95% CI {ci(int(mac.Patients), sp_n) if mac is not None else "NA"}). Other species: {non_mac_txt}.
 
 | Species | Patients (% of {sp_n}) | Culture only | PCR only | Both |
@@ -331,7 +368,7 @@ All comparisons are unadjusted and exploratory. Disease duration also depends on
 {fig(F7, "fig1_ntm_species.png", "NTM species", "Species identified by culture and/or PCR (each patient counted once per species; exact 95% CI). Grey = NTM reported without a species.")}
 Species come from the free-text culture and PCR result fields. AFB stain results alone are not counted as a species identification.
 
-### 4. TB screening tests detect NTM poorly
+### 3. TB screening tests detect NTM poorly
 *Folders: `{F2}`, `{F3}`* — {n_conf} children had microbiologically confirmed NTM. "Not obtained" and blank results were excluded, not counted as negative.
 
 | Test (confirmed NTM) | Positive | 95% CI |
@@ -344,14 +381,13 @@ Species come from the free-text culture and PCR result fields. AFB stain results
 **PPD and QuantiFERON often disagreed:** among {pr_n} patients with both tests, **{kn(pr_d, pr_n)}** (95% CI {ci(pr_d, pr_n)}) were discordant, {pr_pq} of them PPD+/QFT−; kappa {fnum(pr_kappa)}, McNemar {p_(pr_p)}.
 
 {fig(F2, "fig3_ppd_vs_quantiferon.png", "PPD vs QuantiFERON")}""")
-
 links = [x for x in [link(F2, "fig2_ppd_result_by_confirmation_source.png", "PPD"),
                      link(F3, "fig2_quantiferon_result_by_confirmation_source.png", "QuantiFERON")] if x]
 if links:
     w("Results by confirmation source: " + " · ".join(links))
 
 w(f"""
-### 5. Pathology: granulomas common, AFB often absent
+### 4. Pathology: granulomas common, AFB often absent
 *Folder: `{F4}`* — **{kn(bx_k, n4)}** had a biopsy or excision; {pn} had an analyzable pathology read.
 
 | Finding (n = {pn}) | Result | 95% CI |
@@ -366,14 +402,16 @@ AFB was reported in {pct(lab_afb, lab_n)} of lab-confirmed vs {pct(cl_afb, cl_n)
 {fig(F4, "fig0_cohort_flow.png", "Cohort flow", f"From {N} patients to {pn} with a pathology read.")}
 {fig(F4, "fig1_afb_and_necrotizing.png", "AFB and necrotizing granulomas", "Necrotizing granulomas vs AFB, overall and by subgroup.")}
 {fig(F4, "fig2_afb_by_identification_source.png", "AFB by identification source")}
-### 6. Where the disease is
+
+### 5. Where the disease is
 *Folder: `{F5}`* — Most common pathology-positive sites: {top(tp, "Level", 4)}. {g(k5, "path_any_positive_level_n")} of {g(k5, "path_cohort_n")} had ≥1 positive level.
 
 {fig(F5, "Fig14a_pathology_infected_levels.png", "Pathology-positive levels")}
 At the first physical exam (n = {g(k5, "first_exam_node_n")}), the most common sites were {top(te, "Level")}. Nodes were most often {top(ta, "Finding", 2).lower()}; fistula was present in {find(ta, "Finding", "Fistula")}.
 
 {fig(F5, "Fig14c_first_physical_exam_distribution.png", "First exam levels")}{fig(F5, "14d_first_exam_lymph_appear.png", "First exam appearance")}
-### 7. Delay to specialist care
+
+### 6. Delay to specialist care
 *Folder: `{F6}`* — Days from first physician visit to first ENT/ID visit; {dly_n} of {N} patients had a valid delay ({N - dly_n if ok(N, dly_n) else "NA"} with missing or contradictory dates were excluded, not imputed).
 
 - Overall delay: median **{miqr(dly_m, dly_q1, dly_q3, " days")}** (patients first seen by ENT = 0).
@@ -396,13 +434,13 @@ w("")
 w(fig(F6, "Fig16f_delay_vs_complications.png", "Delay vs complications"))
 w(fig(F6, "Fig16g_delay_vs_intervention_failure.png", "Delay vs intervention failure",
       "Delay to specialist in children with vs without a failed intervention."))
+
 adj_expl = ("An odds ratio of 1 means no change in the odds of a complication for each additional 30 days of delay. "
             "Once age and initial ENT were accounted for, delay itself was not associated with complications; the "
             "unadjusted correlation appears to reflect who the child saw first rather than the length of the delay."
             if adj_null else "The association between delay and complications persisted after adjustment.")
 w(f"""
 #### Adjusted analysis: does delay still matter after accounting for other factors?
-
 The unadjusted correlation above could be confounded: children who see ENT first have a delay of 0 days by definition and are also managed by a specialist from the start. To separate the effect of delay itself, we fit a **logistic regression**:
 
 - **Outcome:** any documented complication at last follow-up (any of `comp___1`–`5` checked; requires `followup = 1`).
@@ -422,26 +460,76 @@ others = [x for x in [link(F6, "Fig16e_delay_vs_persistent_disease.png", "16e pe
 if others:
     w("Other figures: " + " · ".join(others))
 
+# ----------------------------------------------------------------------------- IMAGING (last sections)
+w(f"""
+### 7. Imaging: findings, use and timing
+*Folder: `{F8}`* — Details, denominators and all comparisons are in `{LINK_ROOT}/{F8}/results.txt`.
+
+**How imaging comparisons were tested (Sections 7 and 8).** Every comparison uses the same tests. For yes/no outcomes: % with vs without the finding, Fisher's exact test, and an odds ratio (OR) with an exact 95% CI. For continuous outcomes: medians (IQR) and the Mann–Whitney U test. For two continuous measures: Spearman correlation. Because many comparisons were made, p-values were corrected within each analysis (one outcome or one figure at a time, never across the whole project). Section 7 uses the **Holm** correction (significant = Holm p < 0.05). Section 8 screens all 14 findings against each outcome and uses the **Benjamini–Hochberg false discovery rate** (significant = q < 0.05, meaning at most about 5% of the findings called significant are expected to be false positives). All comparisons are unadjusted and exploratory. Only patients with imaging findings recorded are compared, and an unchecked finding means "not reported", not a confirmed absence.
+
+**Findings.** Among studies with findings recorded ({g(k8, "us_recorded")} ultrasounds, {g(k8, "ct_recorded")} CTs), the most common ultrasound findings were {top_find(tus)}; on CT, {top_find(tct)}.
+
+{fig(F8, "fig1_findings_by_modality.png", "Imaging findings by modality", "Findings as % of studies with ≥1 finding recorded (exact 95% CI).")}
+**Use.** {fig(F8, "fig2_imaging_per_patient.png", "Imaging per patient", "Studies per patient and the share of patients imaged with each modality.")}
+Chest radiographs showed pulmonary nodules in {kn(cx_k, cx_n)} studies with a recorded answer.
+
+**Timing.** **{kn(pb_k, pb_n)}** patients with valid dates were imaged before their first ENT/ID visit.
+
+{fig(F8, "fig5_imaging_timing.png", "Imaging timing", "Left: days from first physician visit to first imaging. Right: studies done before vs at/after the first ENT/ID visit.")}
+**Imaging vs pathology, first exam and species** ({family_size(vx)} comparisons, one Holm family). Significant after Holm correction: {vx_txt}.{f" Nominal only (p < 0.05 but not after Holm): {vx_nom_txt}." if vx_nom_txt else ""}
+
+{fig(F8, "fig6_imaging_vs_pathology_exam.png", "Imaging vs pathology, exam and species", "% with the comparator positive when the imaging finding is present vs not reported; OR (exact 95% CI), p and Holm p on each bar.")}
+**Imaging features and outcomes** (Holm family = the {fo_k} features tested against each outcome). Significant after Holm correction: {fo_txt}.{f" Nominal only (p < 0.05 but not after Holm): {fo_nom_txt}." if fo_nom_txt else ""}
+
+{fig(F8, "fig7_features_vs_outcomes.png", "Imaging features vs outcomes", "% with each outcome at last follow-up, feature present vs not reported; OR (exact 95% CI), p and Holm p on each bar.")}
+**Lesion size.** Largest dimension on the first ultrasound: median {fnum(g(k8, "size_median"))} cm (n = {g(k8, "size_n")}). {size_sp_txt}{"." if size_sp_txt else ""} By group (Holm family = {family_size(sz)} tests): {size_grp_txt}.
+
+{fig(F8, "fig8_lesion_size.png", "Lesion size", "Size distribution, size vs symptom duration, and median size by group (Mann–Whitney p and Holm p).")}""")
+more8 = [x for x in [link(F8, "fig3_imaging_by_period.png", "imaging by period"),
+                     link(F8, "fig4_imaging_by_group.png", "imaging by initial physician and site")] if x]
+if more8:
+    w("Other figures: " + " · ".join(more8))
+
+w(f"""
+### 8. Every US and CT finding vs disease duration, complications and treatment success
+*Folder: `{F9}`* — Each of the 7 ultrasound and 7 CT findings was compared between patients with the finding and evaluable patients without it (findings recorded on ≥1 study of that modality). Disease duration (`time_res`, months from presentation to last known disease) and complications require follow-up. Treatment success is per intervention group: a patient succeeded if no intervention of that group had a recorded `txfail`. p-values were corrected with the Benjamini–Hochberg false discovery rate (FDR) within each outcome (the findings tested against that outcome).
+
+**{n9_nom}** comparisons had p < 0.05; **{n9_q}** remained significant after FDR correction (q < 0.05).
+
+| Outcome (figure) | Tests | p < 0.05 | q < 0.05 | Significant after FDR correction (with vs without) |
+|---|---|---|---|---|
+{rows9_txt}
+
+All comparisons are unadjusted and exploratory. Disease duration also depends on how long each patient was followed. In "all interventions combined", any failed intervention makes the patient a failure, so patients with more treatment steps are more likely to count as failures. Imaging findings can influence which treatment is chosen, so the success comparisons do not show the effect of the finding itself. {cx_rate}
+
+{fig(F9, "fig1_findings_vs_duration.png", "Findings vs disease duration", "Median (IQR) months of disease with vs without each finding; difference in medians, p and q on each bar.")}
+{fig(F9, "fig2_findings_vs_complications.png", "Findings vs complications", "% with any complication with vs without each finding; OR (exact 95% CI), p and q on each bar.")}
+{fig(F9, "fig3_findings_vs_fistula.png", "Findings vs fistula", "% with a fistula complication with vs without each finding.")}
+{fig(F9, "fig5_findings_vs_success_complete_excision.png", "Findings vs complete excision success", "% of patients whose complete excision succeeded, with vs without each finding.")}""")
+more9 = [x for x in [link(F9, "fig4_findings_vs_success_all.png", "success, all interventions"),
+                     link(F9, "fig6_findings_vs_success_ntm_antibiotics.png", "success, NTM-directed antibiotics"),
+                     link(F9, "fig7_findings_vs_success_id_curettage.png", "success, I&D or curettage")] if x]
+if more9:
+    w("Other figures: " + " · ".join(more9))
+
 w(f"""
 ---
 
 ## Key definitions
-
 - **Eligible:** everyone except `inclusion_criteria___10 = 1` ("None of the above").
 - **Confirmed NTM:** positive-culture criterion (`inclusion_criteria___1`) or positive NTM result in `biop_pcr_results`.
 - **NTM species:** named in `biop_culture_results` or `biop_pcr_results` text (MAC includes avium, intracellulare, hominissuis, marseillense); entries starting "No"/"Negative" are never assigned a species.
 - **PPD / QuantiFERON:** "not obtained" (code 9) and blank are excluded, never counted negative.
-- **Imaging:** one study = one imaging instance; findings use studies with ≥1 finding box checked; studies dated before the first physician visit are excluded from timing.
 - **Pathology read:** biopsy/excision (`int_type` 3/4) with a node location and ≥1 pathology finding checked.
 - **Outcomes:** recorded at last follow-up; require `followup = 1`.
+- **Imaging:** one study = one imaging instance; findings use studies with ≥1 finding box checked; studies dated before the first physician visit are excluded from timing.
+- **Imaging statistics:** Fisher's exact test with conditional odds ratio (exact 95% CI), Mann–Whitney U, or Spearman; multiple-comparison correction within each outcome or figure, never pooled across analyses (Holm in `08_imaging`; Benjamini–Hochberg FDR in `09_imaging_findings_outcomes`). Untestable comparisons (an empty group or an outcome that never or always occurs) are reported as NA and not counted in the correction.
 - Figure axes are capped at the 95th percentile for readability; all statistics use all data.
 
 ---
 
 ## Running the code (collaborators with data access)
-
 Python 3.10+.
-
 ```
 py -m pip install -r requirements.txt      # Mac: python3 -m pip ...
 py run_all.py                              # REDCap RAW export in data/ first; rebuilds results/ and this README
@@ -451,7 +539,6 @@ py scripts\\s101_build_readme.py            # rebuild this README only
 ```
 
 ## Folder layout
-
 ```
 run_all.py            runs every analysis, combines results, rebuilds README.md
 data/                 REDCap export (private, never uploaded)
@@ -461,7 +548,6 @@ results/              .txt, .json, .png uploaded; tables/ and patient_level/ CSV
 ```
 
 ## Privacy
-
 Only code, aggregate counts, and figures are uploaded. Record IDs, dates, and free text never appear; `.gitignore` blocks all CSV/Excel files. Some results include small cell counts—confirm public posting is consistent with the study's IRB approval and data-sharing terms.
 """)
 

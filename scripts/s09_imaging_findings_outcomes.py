@@ -1,6 +1,5 @@
 r"""
 EVERY ULTRASOUND AND CT FINDING vs DISEASE DURATION, COMPLICATIONS AND TREATMENT SUCCESS
-
 PATIENTS
   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1). Same rule as every script.
 FINDINGS (patient level)
@@ -27,26 +26,31 @@ TREATMENT SUCCESS (txfail on each intervention instance: 0 = success, 1 = failur
   failure = any instance of that group failed. Patients with no instance of that group (or all blank) are
   excluded from that comparison. Does not require followup = 1 (txfail is recorded per intervention).
   Reported as % SUCCESS with vs without each finding; OR > 1 = finding associated with higher success.
-TESTS (unadjusted, exploratory)
-  Duration: median (IQR) with vs without the finding; Mann-Whitney U test.
-  Complications: % with vs without; Fisher exact test; unadjusted odds ratio with Haldane-corrected 95% CI
-  (0.5 added to every cell only when a cell is 0).
-  Multiple testing: Benjamini-Hochberg false-discovery-rate q-values across all 14 findings within each outcome.
-  q < 0.05 = unlikely to be a chance finding after accounting for the number of tests.
+TESTS (identical in every table and figure; test functions in common.py; unadjusted, exploratory)
+  Duration: median (IQR) with vs without the finding, difference in medians; two-sided Mann-Whitney U.
+  Binary outcomes: % with vs without; Fisher exact test; conditional maximum-likelihood odds ratio with
+  exact 95% CI (same conditional model as the Fisher test; near p = 0.05 the CI can still include 1
+  because Fisher's two-sided p is not the inverse of a central CI).
+  Testable = both groups non-empty and (binary outcomes) the outcome both occurs and does not occur.
+  Untestable comparisons get p = NA and are not counted in the correction.
+  Multiple testing: Benjamini-Hochberg false discovery rate (FDR) WITHIN EACH OUTCOME (family = the 14 US + CT
+  findings tested against that one outcome). Families are never pooled across outcomes or across scripts.
+  BH q < 0.05 = significant after FDR correction (expected share of false positives among these <= 5%).
 FIGURES
   fig1_findings_vs_duration: median duration (IQR) with vs without each finding (US left, CT right).
   fig2_findings_vs_complications: % with any complication with vs without each finding (US left, CT right).
   fig3_findings_vs_fistula: same for fistula complication.
   fig4-fig7: % treatment success with vs without each finding for all interventions combined (fig4),
   complete excision (fig5), NTM-directed antibiotics (fig6), and I&D or curettage (fig7).
+  Every bar label: n with/without; effect size (OR with exact 95% CI, or difference in medians); p; BH q.
 """
 import re
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.stats import fisher_exact, mannwhitneyu
 from statsmodels.stats.multitest import multipletests
-from common import Report, load_raw, require, eligible_patients, num, median_iqr, miqr_txt, fnum, ptxt, pstr
+from common import (Report, load_raw, require, eligible_patients, num, miqr_txt, fnum, ptxt, p_label, or_txt,
+                    compare_binary, compare_continuous, format_stats_table)
 
 US = {"im_us___1": "Heterogeneously echoic nodes", "im_us___2": "Central necrosis", "im_us___3": "Loss of nodal architecture",
       "im_us___4": "Extranodal eruption", "im_us___5": "Skin/dermis involvement",
@@ -63,6 +67,11 @@ SUCCESS = [("succ_all", "Success: all interventions", "fig4_findings_vs_success_
            ("succ_idc", "Success: I&D or curettage", "fig7_findings_vs_success_id_curettage.png"),
            ("succ_id", "Success: I&D only", None),
            ("succ_cur", "Success: curettage only", None)]
+BINARY = [("any_comp", "Any complication", "fig2_findings_vs_complications.png"),
+          ("fistula", "Fistula complication", "fig3_findings_vs_fistula.png")] + SUCCESS
+METHODS_FOOTER = ("Binary outcomes: Fisher exact test; OR = conditional MLE with exact 95% CI. "
+                  "Continuous outcomes: Mann-Whitney U (medians). Benjamini-Hochberg q (false discovery rate) "
+                  "within each outcome; unadjusted, exploratory.")
 
 
 def patient_findings(im, code, boxes):
@@ -74,21 +83,36 @@ def patient_findings(im, code, boxes):
     return pf.rename(columns=boxes), int(len(s)), int(rec.sum())
 
 
-def odds_ratio(a, b, c, d):
-    if 0 in (a, b, c, d):
-        a, b, c, d = a + .5, b + .5, c + .5, d + .5
-    orr = a * d / (b * c)
-    se = np.sqrt(1 / a + 1 / b + 1 / c + 1 / d)
-    return orr, np.exp(np.log(orr) - 1.96 * se), np.exp(np.log(orr) + 1.96 * se)
-
-
-def add_q(df, pcol):
+def add_bh(df, family_cols, pcol="p"):
+    """Benjamini-Hochberg q within each family (rows sharing family_cols). Adds 'BH q' and 'Tests in family'
+    (number of testable comparisons the correction was applied to)."""
     df = df.copy()
-    ok = df[pcol].notna()
     df["BH q"] = np.nan
-    if ok.any():
-        df.loc[ok, "BH q"] = multipletests(df.loc[ok, pcol], method="fdr_bh")[1]
+    df["Tests in family"] = 0
+    fam = [family_cols] if isinstance(family_cols, str) else list(family_cols)
+    for _, idx in df.groupby(fam, sort=False).groups.items():
+        sub = df.loc[idx, pcol]
+        ok = sub.notna()
+        if ok.any():
+            df.loc[sub[ok].index, "BH q"] = multipletests(sub[ok].astype(float), method="fdr_bh")[1]
+        df.loc[idx, "Tests in family"] = int(ok.sum())
     return df
+
+
+def show_table(df):
+    """Readable table for results.txt with p, BH q and family size as the last columns."""
+    s = format_stats_table(df.drop(columns=["Outcome"]))
+    s["BH q"] = df["BH q"].map(ptxt).values
+    last = ["p", "BH q", "Tests in family"]
+    return s[[c for c in s.columns if c not in last] + last]
+
+
+def annotation(r):
+    """Same label on every bar: n with/without; effect size; p; BH q."""
+    parts = [f"n={int(r['With: n'])}/{int(r['Without: n'])}"]
+    parts.append(or_txt(r) if r["Test"] == "Fisher exact" else f"diff {fnum(r['Difference in medians'])}")
+    parts += [p_label(r["p"]), p_label(r["BH q"], "q")]
+    return "; ".join(parts)
 
 
 def main():
@@ -127,7 +151,7 @@ def main():
                           "Instances successful": int(g.fail.eq(0).sum()),
                           "Instance success %": 100 * g.fail.eq(0).mean() if len(g) else np.nan,
                           "Patients": int(out[key].notna().sum()), "Patients all successful": int(out[key].eq(1).sum()),
-                          "Patient success %": 100 * out[key].eq(1).mean() / out[key].notna().mean()
+                          "Patient success %": 100 * out[key].eq(1).sum() / out[key].notna().sum()
                           if out[key].notna().any() else np.nan,
                           "Instances blank txfail": int((mask & iv.fail.isna()).sum())})
     n_abx = int(iv.it.eq(2).sum()); n_ntm = int(iv.ntm_abx.sum())
@@ -137,87 +161,69 @@ def main():
     R(f"Disease duration available: {int(out.duration.notna().sum())}; complication status available: "
       f"{int(out.any_comp.notna().sum())}")
     R(f"Disease duration, all patients with follow-up: {miqr_txt(out.duration)} months")
-
     R(f"\nAntibiotic courses (int_type 2): {n_abx}; NTM-directed by regimen text: {n_ntm}; "
       f"other/no regimen text (excluded from the NTM-antibiotic group): {n_abx - n_ntm}")
     R("\nTreatment success by intervention group (all eligible patients, before imaging restrictions):")
     st = pd.DataFrame(inst_rows)
     R.table(st.round(1)); R.table_csv(st, "treatment_success_by_group")
 
-    dur_rows, comp_rows = [], []
+    dur_rows, bin_rows = [], []
     for mod, code, boxes in MODS:
         pf, n_studies, n_rec_studies = patient_findings(im, code, boxes)
         R(f"\n{mod}: {n_studies} studies, {n_rec_studies} with findings recorded; evaluable patients: {len(pf)}")
         for f in pf.columns:
             has = pf[f]
-            # duration
             dd = out.loc[pf.index, "duration"]
-            a, b = dd[has].dropna(), dd[~has].dropna()
-            p = mannwhitneyu(a, b).pvalue if len(a) and len(b) else np.nan
-            ma, mb = median_iqr(a), median_iqr(b)
-            dur_rows.append({"Modality": mod, "Finding": f, "With: n": ma["n"], "With: median": ma["median"],
-                             "With: Q1": ma["q1"], "With: Q3": ma["q3"], "Without: n": mb["n"],
-                             "Without: median": mb["median"], "Without: Q1": mb["q1"], "Without: Q3": mb["q3"],
-                             "Mann-Whitney p": p})
-            # complications
-            for oc, olab in [("any_comp", "Any complication"), ("fistula", "Fistula complication")] + \
-                    [(k, l) for k, l, _ in SUCCESS]:
+            dur_rows.append({"Outcome": "Disease duration (months)", "Modality": mod, "Finding": f,
+                             **compare_continuous(dd[has], dd[~has])})
+            for oc, olab, _ in BINARY:
                 o = out.loc[pf.index, oc]
                 keep = o.notna()
-                h, y = has[keep], o[keep].eq(1)
-                A, B = int((h & y).sum()), int((h & ~y).sum())
-                C, D = int((~h & y).sum()), int((~h & ~y).sum())
-                p = fisher_exact([[A, B], [C, D]])[1] if (A + B) and (C + D) else np.nan
-                orr, lo, hi = odds_ratio(A, B, C, D) if (A + B) and (C + D) else (np.nan,) * 3
-                comp_rows.append({"Modality": mod, "Finding": f, "Outcome": olab,
-                                  "With: n": A + B, "With: events": A, "With: %": 100 * A / (A + B) if A + B else np.nan,
-                                  "Without: n": C + D, "Without: events": C,
-                                  "Without: %": 100 * C / (C + D) if C + D else np.nan,
-                                  "OR": orr, "OR 95% CI low": lo, "OR 95% CI high": hi, "Fisher p": p})
+                bin_rows.append({"Outcome": olab, "Modality": mod, "Finding": f,
+                                 **compare_binary(has[keep], o[keep].eq(1))})
 
-    dur = add_q(pd.DataFrame(dur_rows), "Mann-Whitney p")
-    cmp_ = pd.DataFrame(comp_rows)
-    cmp_ = pd.concat([add_q(cmp_[cmp_.Outcome == o], "Fisher p") for o in cmp_.Outcome.unique()])
+    # Benjamini-Hochberg FDR within each outcome (family = 14 findings for that outcome)
+    dur = add_bh(pd.DataFrame(dur_rows), "Outcome")
+    cmp_ = add_bh(pd.DataFrame(bin_rows), "Outcome")
 
-    R.section("DISEASE DURATION (months) WITH vs WITHOUT EACH FINDING (fig1)")
-    show = dur.copy()
-    show["With: median (IQR)"] = [f"{fnum(m)} ({fnum(q1)}-{fnum(q3)})" for m, q1, q3 in
-                                  zip(dur["With: median"], dur["With: Q1"], dur["With: Q3"])]
-    show["Without: median (IQR)"] = [f"{fnum(m)} ({fnum(q1)}-{fnum(q3)})" for m, q1, q3 in
-                                     zip(dur["Without: median"], dur["Without: Q1"], dur["Without: Q3"])]
-    show["p"] = show["Mann-Whitney p"].map(ptxt); show["q"] = show["BH q"].map(ptxt)
-    R.table(show[["Modality", "Finding", "With: n", "With: median (IQR)", "Without: n", "Without: median (IQR)", "p", "q"]])
+    R.section("DISEASE DURATION (months) WITH vs WITHOUT EACH FINDING (fig1); "
+              f"BH family = this outcome ({int(dur['Tests in family'].iloc[0])} tests)")
+    R.table(show_table(dur))
     R.table_csv(dur, "findings_vs_duration")
 
     figmap = {"Any complication": "fig2", "Fistula complication": "fig3",
               **{l: (fn.split("_")[0] if fn else "text only") for _, l, fn in SUCCESS}}
-    for olab in ["Any complication", "Fistula complication"] + [l for _, l, _ in SUCCESS]:
-        if olab.startswith("Success"):
-            R.section(f"{olab.upper()} (% successful) WITH vs WITHOUT EACH FINDING ({figmap[olab]}); OR > 1 = more success")
-        else:
-            R.section(f"{olab.upper()} WITH vs WITHOUT EACH FINDING ({figmap[olab]})")
-        s = cmp_[cmp_.Outcome == olab].copy()
-        s["With"] = [f"{e}/{n} ({p:.1f}%)" if n else "0/0" for e, n, p in zip(s["With: events"], s["With: n"], s["With: %"])]
-        s["Without"] = [f"{e}/{n} ({p:.1f}%)" if n else "0/0" for e, n, p in zip(s["Without: events"], s["Without: n"], s["Without: %"])]
-        s["OR (95% CI)"] = [f"{fnum(o)} ({fnum(l)}-{fnum(h)})" for o, l, h in zip(s.OR, s["OR 95% CI low"], s["OR 95% CI high"])]
-        s["p"] = s["Fisher p"].map(ptxt); s["q"] = s["BH q"].map(ptxt)
-        R.table(s[["Modality", "Finding", "With", "Without", "OR (95% CI)", "p", "q"]])
-    R.table_csv(cmp_, "findings_vs_complications")
+    for _, olab, _ in BINARY:
+        s = cmp_[cmp_.Outcome == olab]
+        k = int(s["Tests in family"].iloc[0])
+        extra = "; OR > 1 = more success" if olab.startswith("Success") else ""
+        R.section(f"{olab.upper()} WITH vs WITHOUT EACH FINDING ({figmap[olab]}); BH family = this outcome "
+                  f"({k} tests){extra}")
+        R.table(show_table(s))
+    R.table_csv(cmp_, "findings_vs_binary_outcomes")
 
-    R.section("SUMMARY: FINDINGS WITH p < 0.05 (q = Benjamini-Hochberg across the 14 findings)")
-    for _, r in dur[dur["Mann-Whitney p"] < .05].iterrows():
+    R.section("SUMMARY: COMPARISONS WITH UNADJUSTED p < 0.05 (BH q = FDR-adjusted within that outcome)")
+    any_row = False
+    for _, r in dur[dur["p"] < .05].iterrows():
+        any_row = True
         R(f"Duration - {r.Modality} {r.Finding}: median {fnum(r['With: median'])} vs {fnum(r['Without: median'])} "
-          f"months; {pstr(r["Mann-Whitney p"])}, q {ptxt(r["BH q"])}")
-    for _, r in cmp_[cmp_["Fisher p"] < .05].iterrows():
+          f"months; {p_label(r['p'])}; {p_label(r['BH q'], 'q')}")
+    for _, r in cmp_[cmp_["p"] < .05].iterrows():
+        any_row = True
         R(f"{r.Outcome} - {r.Modality} {r.Finding}: {r['With: %']:.1f}% vs {r['Without: %']:.1f}%; "
-          f"OR {fnum(r.OR)} ({fnum(r['OR 95% CI low'])}-{fnum(r['OR 95% CI high'])}); "
-          f"{pstr(r["Fisher p"])}, q {ptxt(r["BH q"])}")
-    R("\nAll comparisons are unadjusted and exploratory. A finding 'absent' means not reported on any study with")
-    R("findings recorded. Duration reflects time to last known disease, which also depends on follow-up length.")
+          f"{or_txt(r)}; {p_label(r['p'])}; {p_label(r['BH q'], 'q')}")
+    if not any_row:
+        R("None.")
+    n_q = int((dur["BH q"] < .05).sum() + (cmp_["BH q"] < .05).sum())
+    R(f"\nComparisons significant after Benjamini-Hochberg FDR correction (q < 0.05): {n_q}")
+    R("\nAll comparisons are unadjusted for confounders and exploratory. A finding 'absent' means not reported on")
+    R("any study with findings recorded. Duration reflects time to last known disease, which also depends on")
+    R("follow-up length.")
 
-    # ------------------------------------------------------------------ figures
-    def fig_pair(df, ycol_with, ycol_without, err, title, xlabel, fname, xmax=None, annot=None):
-        fig, axes = plt.subplots(1, 2, figsize=(16, 5.5))
+    # ------------------------------------------------------------------ figures (one layout for all)
+    def fig_pair(df, ycol_with, ycol_without, err, title, xlabel, fname, xmax=None):
+        fig, axes = plt.subplots(1, 2, figsize=(18, 5.8))
+        k = int(df["Tests in family"].iloc[0])
         for ax, (mod, _, _) in zip(axes, MODS):
             s = df[df.Modality == mod].reset_index(drop=True)
             y = np.arange(len(s)); h = .38
@@ -228,34 +234,41 @@ def main():
                                          (ycol_without, h / 2, "Without: Q1", "Without: Q3")]:
                     ax.errorbar(s[col], y + off, xerr=[(s[col] - s[q1]).clip(lower=0), (s[q3] - s[col]).clip(lower=0)],
                                 fmt="none", ecolor="#303030", capsize=2, lw=.8)
-            top = (s["With: Q3"] if err else s[ycol_with]).combine(s["Without: Q3"] if err else s[ycol_without], max)
+                top = s["With: Q3"].combine(s["Without: Q3"], max).fillna(0)
+            else:
+                top = s[ycol_with].combine(s[ycol_without], max).fillna(0)
+            scale = xmax or (float(np.nanmax(top)) if len(top) else 1) or 1
             for i, r in s.iterrows():
-                ax.text(top[i] + (xmax or top.max()) * .02, i, annot(r), va="center", fontsize=7)
+                ax.text(top[i] + scale * .02, i, annotation(r), va="center", fontsize=6.5)
             ax.set_yticks(y, s.Finding, fontsize=8); ax.invert_yaxis()
-            ax.set_xlim(0, xmax or float(np.nanmax(top)) * 1.45 + .1)
+            ax.set_xlim(0, scale * 1.9)
+            ticks = [t for t in ax.get_xticks() if 0 <= t <= scale * 1.001]
+            ax.set_xticks(ticks)
             ax.set_xlabel(xlabel); ax.set_title(mod)
         fig.legend(*axes[0].get_legend_handles_labels(), loc="upper right", fontsize=8, ncol=2)
         fig.suptitle(title)
+        fig.text(0.01, -0.02, f"{METHODS_FOOTER} BH family = the {k} findings tested against this outcome.",
+                 fontsize=7, ha="left", va="top", wrap=True, color="#404040")
         R.save_fig(fig, fname)
 
     fig_pair(dur, "With: median", "Without: median", True,
              "Disease duration with vs without each imaging finding (median, IQR; unadjusted)",
-             "Months from presentation to last known disease", "fig1_findings_vs_duration.png",
-             annot=lambda r: f"n={int(r['With: n'])}/{int(r['Without: n'])}; p={ptxt(r['Mann-Whitney p'])}")
-    for olab, fname in [("Any complication", "fig2_findings_vs_complications.png"),
-                        ("Fistula complication", "fig3_findings_vs_fistula.png")] + \
-            [(l, fn) for _, l, fn in SUCCESS if fn]:
+             "Months from presentation to last known disease", "fig1_findings_vs_duration.png")
+    for _, olab, fname in BINARY:
+        if not fname:
+            continue
         fig_pair(cmp_[cmp_.Outcome == olab], "With: %", "Without: %", False,
                  f"{olab} with vs without each imaging finding (unadjusted)",
                  (f"% of patients successful ({olab.replace('Success: ', '')})" if olab.startswith("Success")
-                  else f"% with {olab.lower()}"), fname,
-                 xmax=110, annot=lambda r: f"OR {fnum(r.OR)}; p={ptxt(r['Fisher p'])}")
+                  else f"% with {olab.lower()}"), fname, xmax=100)
 
     R.key("n_eligible", len(base))
-    R.key("n_sig_duration", int((dur["Mann-Whitney p"] < .05).sum()))
-    for k, l, _ in SUCCESS:
-        R.key(f"n_sig_{k}", int(((cmp_.Outcome == l) & (cmp_["Fisher p"] < .05)).sum()))
-    R.key("n_sig_any_comp", int(((cmp_.Outcome == "Any complication") & (cmp_["Fisher p"] < .05)).sum()))
+    R.key("n_p05_duration", int((dur["p"] < .05).sum()))
+    R.key("n_q05_duration", int((dur["BH q"] < .05).sum()))
+    for oc, olab, _ in BINARY:
+        m = cmp_.Outcome == olab
+        R.key(f"n_p05_{oc}", int((m & (cmp_["p"] < .05)).sum()))
+        R.key(f"n_q05_{oc}", int((m & (cmp_["BH q"] < .05)).sum()))
     R.finish()
 
 

@@ -2,27 +2,28 @@
 DOES QUANTIFERON-TB GOLD DETECT NTM? QUANTIFERON SENSITIVITY
 Figures reproduced: fig1_quantiferon_sensitivity, fig2_quantiferon_result_by_confirmation_source
 Produced by: scripts/s03_quantiferon.py
-Data file: IncidenceGeographicD_DATA_2026-12-06_1834.csv    Run date: 2026-12-31
+Data file: IncidenceGeographicD_DATA_2026-12-30_1537.csv Run date: 2027-01-02
 ====================================================================================================
 
 HOW TO READ THIS FILE
-  Every number shown in the figures in the 'figures' folder next to this file is printed below.
-  n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
-  p-values are unadjusted and exploratory. No patient identifiers are written to this file.
+ Every number shown in the figures in the 'figures' folder next to this file is printed below.
+ n/N = patients with the finding / patients evaluated. 95% CI = exact (Clopper-Pearson).
+ p-values are exploratory. 'Holm p' = Holm-adjusted within the family stated in each section.
+ No patient identifiers are written to this file.
 
 DEFINITIONS USED
-  Ported from original script 03_quant_gold.py (same logic).
-  QUESTION
-    How often is QuantiFERON-TB Gold (QFT) positive in children with microbiologically confirmed NTM?
-  PATIENTS
-    Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
-  MICROBIOLOGICALLY CONFIRMED NTM
-    "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
-    OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (same rule as 02_ppd).
-  QUANTIFERON RESULT
-    quant_gold: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never negative).
-  SENSITIVITY = QFT positive / (QFT positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
-  PPD vs QFT agreement is reported once, in 02_ppd/results.txt (the original fig3 here was the same table transposed).
+ Ported from original script 03_quant_gold.py (same logic).
+ QUESTION
+   How often is QuantiFERON-TB Gold (QFT) positive in children with microbiologically confirmed NTM?
+ PATIENTS
+   Eligible = all patients except "None of the above" (inclusion_criteria___10 = 1).
+ MICROBIOLOGICALLY CONFIRMED NTM
+   "Positive NTM culture" inclusion criterion checked (inclusion_criteria___1 = 1)
+   OR >= 1 positive NTM result in the free-text PCR field biop_pcr_results (same rule as 02_ppd).
+ QUANTIFERON RESULT
+   quant_gold: 1 = positive, 0 = negative, 9 = not obtained. Not obtained and blank are EXCLUDED (never negative).
+ SENSITIVITY = QFT positive / (QFT positive + negative) among confirmed NTM; exact (Clopper-Pearson) 95% CI.
+ PPD vs QFT agreement is reported once, in 02_ppd/results.txt (the original fig3 here was the same table transposed).
 
 ====================================================================================================
 RESULTS
@@ -35,12 +36,12 @@ COHORT FLOW
                     Patients in export (one row each) 446
     Excluded: "None of the above" inclusion criterion   4
                          Patients analyzed (eligible) 442
-    Confirmed NTM (culture criterion OR positive PCR)  91
-                               Culture criterion only  56
+    Confirmed NTM (culture criterion OR positive PCR)  92
+                               Culture criterion only  57
              PCR only (culture criterion not checked)  23
                                         Culture + PCR  12
      Confirmed NTM with QuantiFERON positive/negative  14
-  Confirmed NTM with QuantiFERON not obtained / blank  77
+  Confirmed NTM with QuantiFERON not obtained / blank  78
 
 ----------------------------------------------------------------------------------------------------
 SENSITIVITY OF QUANTIFERON AMONG MICROBIOLOGICALLY CONFIRMED NTM (fig1_quantiferon_sensitivity.png)
@@ -67,15 +68,15 @@ criteria (most probably have NTM), so these values are not true specificity. Do 
 QUANTIFERON POSITIVITY AMONG ALL ELIGIBLE NTM PATIENTS (incl. clinically diagnosed; text only)
 ----------------------------------------------------------------------------------------------------
 All eligible NTM: QuantiFERON positive 3/49 (6.1%; exact 95% CI 1.3-16.9); tested pos/neg 49 of 442
-Lab-confirmed (culture and/or PCR): QuantiFERON positive 1/14 (7.1%; exact 95% CI 0.2-33.9); tested pos/neg 14 of 91
-Clinical / other (no culture, no PCR): QuantiFERON positive 2/35 (5.7%; exact 95% CI 0.7-19.2); tested pos/neg 35 of 351
+Lab-confirmed (culture and/or PCR): QuantiFERON positive 1/14 (7.1%; exact 95% CI 0.2-33.9); tested pos/neg 14 of 92
+Clinical / other (no culture, no PCR): QuantiFERON positive 2/35 (5.7%; exact 95% CI 0.7-19.2); tested pos/neg 35 of 350
 Lab-confirmed vs clinical/other positivity: Fisher exact p=1
 
 QuantiFERON status (not obtained and blank are NOT counted as negative):
                                 Group  positive  negative  not obtained  blank
                      All eligible NTM         3        46           225    168
-   Lab-confirmed (culture and/or PCR)         1        13            63     14
-Clinical / other (no culture, no PCR)         2        33           162    154
+   Lab-confirmed (culture and/or PCR)         1        13            63     15
+Clinical / other (no culture, no PCR)         2        33           162    153
 
 PCR free-text entries classified: 72 (unclassified: 0). Review them in results/patient_level/ (not uploaded).
 [figure saved: figures/fig1_quantiferon_sensitivity.png]
